@@ -7,7 +7,7 @@ st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Noto+Sans+Khmer:wght@400;600;700&display=swap');
 
 :root {
-    --font-khmer: "Khmer OS Siemreap", "Khmer OS Battambang", "Noto Sans Khmer", "Battambang", sans-serif;
+    --font-khmer: "Khmer OS Siemreap", "Khmer OS Battambang", "Khmer OS Battambang", "Khmer OS Battambang", sans-serif;
 }
 
 [data-testid="stAppViewContainer"],
