@@ -35,6 +35,15 @@ def api(action, **payload):
         st.error(f"ការភ្ជាប់ Google Sheets មានបញ្ហា៖ {e}")
         st.stop()
 
+def to_khmer_doc_type(val):
+    s = str(val or "").strip()
+    u = s.upper()
+    if u in ("OUTGOING", "OUT") or s == "លិខិតចេញ":
+        return "លិខិតចេញ"
+    if u in ("INCOMING", "IN") or s == "លិខិតចូល":
+        return "លិខិតចូល"
+    return s
+
 def normalize_draft(raw):
     if not isinstance(raw, dict):
         return {}
@@ -42,7 +51,7 @@ def normalize_draft(raw):
     d["draft_id"] = d.get("draft_id") or d.get("draftId") or ""
     d["document_no"] = d.get("document_no") or d.get("docNumber") or ""
     d["date"] = d.get("date") or d.get("docDate") or ""
-    d["doc_type"] = d.get("doc_type") or d.get("docType") or ""
+    d["doc_type"] = to_khmer_doc_type(d.get("doc_type") or d.get("docType") or "")
     d["counterparty"] = d.get("counterparty") or d.get("senderOrReceiver") or ""
     d["created_by"] = d.get("created_by") or d.get("requestedBy") or st.session_state.get("user", "")
     return d
@@ -171,12 +180,14 @@ def staff_page():
             st.error("សូមបំពេញ៖ " + "、".join(missing))
         else:
             today_str = date.today().isoformat()
+            api_doc_type = "OUTGOING" if doc_type == "លិខិតចេញ" else "INCOMING"
             res = api(
                 "reserveDraft",
                 username=st.session_state.user,
                 date=today_str,
                 docDate=today_str,
-                doc_type=doc_type,
+                doc_type=api_doc_type,
+                docType=api_doc_type,
                 category=category,
                 quantity=quantity,
                 subject=subject,
