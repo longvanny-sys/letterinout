@@ -1,3 +1,4 @@
+from datetime import date
 import streamlit as st
 import requests
 
@@ -17,6 +18,8 @@ def api(action, **payload):
         st.error("សូមកំណត់ Apps Script URL និង API token ក្នុង Streamlit Secrets ជាមុន។")
         st.stop()
     try:
+        if "role" not in payload and st.session_state.get("role"):
+            payload["role"] = st.session_state.role
         r = requests.post(
             a["apps_script_url"],
             json={"token": a["api_token"], "action": action, "payload": payload},
@@ -31,6 +34,18 @@ def api(action, **payload):
     except Exception as e:
         st.error(f"ការភ្ជាប់ Google Sheets មានបញ្ហា៖ {e}")
         st.stop()
+
+def normalize_draft(raw):
+    if not isinstance(raw, dict):
+        return {}
+    d = dict(raw)
+    d["draft_id"] = d.get("draft_id") or d.get("draftId") or ""
+    d["document_no"] = d.get("document_no") or d.get("docNumber") or ""
+    d["date"] = d.get("date") or d.get("docDate") or ""
+    d["doc_type"] = d.get("doc_type") or d.get("docType") or ""
+    d["counterparty"] = d.get("counterparty") or d.get("senderOrReceiver") or ""
+    d["created_by"] = d.get("created_by") or d.get("requestedBy") or st.session_state.get("user", "")
+    return d
 
 def show_record(r):
     labels = [
@@ -72,7 +87,7 @@ def staff_page():
     if "draft" not in st.session_state:
         st.session_state.draft = None
     if st.session_state.draft:
-        d = st.session_state.draft
+        d = normalize_draft(st.session_state.draft)
         st.warning("លេខនេះជាលេខព្រាង មិនទាន់ផ្លូវការទេ។")
         st.markdown(
             f'<div class="number-box">លេខលិខិតព្រាង<h2>{d["document_no"]}</h2>កាលបរិច្ឆេទ៖ {d["date"]}</div>',
@@ -85,7 +100,19 @@ def staff_page():
         with a:
             if st.button("✓ រួចរាល់ — បញ្ជាក់ជាផ្លូវការ", type="primary", use_container_width=True):
                 res = api("confirmDraft", draft_id=d["draft_id"], username=st.session_state.user)
-                st.session_state.last_confirmed = res["record"]
+                rec = res.get("record") or res.get("data") or {}
+                if not isinstance(rec, dict):
+                    rec = {}
+                rec.setdefault("document_no", rec.get("docNumber") or d.get("document_no", ""))
+                rec.setdefault("date", d.get("date", ""))
+                rec.setdefault("doc_type", d.get("doc_type", ""))
+                rec.setdefault("category", d.get("category", ""))
+                rec.setdefault("quantity", d.get("quantity", ""))
+                rec.setdefault("subject", d.get("subject", ""))
+                rec.setdefault("counterparty", d.get("counterparty", ""))
+                rec.setdefault("responsible", d.get("responsible", ""))
+                rec.setdefault("created_by", d.get("created_by", st.session_state.user))
+                st.session_state.last_confirmed = rec
                 st.session_state.draft = None
                 st.rerun()
         with b:
@@ -111,7 +138,7 @@ def staff_page():
                     counterparty=counterparty,
                     responsible=responsible,
                 )
-                st.session_state.draft = res["draft"]
+                st.session_state.draft = normalize_draft(res.get("draft") or res.get("data") or {})
                 st.session_state.editing = False
                 st.rerun()
         return
@@ -143,9 +170,12 @@ def staff_page():
         if missing:
             st.error("សូមបំពេញ៖ " + "、".join(missing))
         else:
+            today_str = date.today().isoformat()
             res = api(
                 "reserveDraft",
                 username=st.session_state.user,
+                date=today_str,
+                docDate=today_str,
                 doc_type=doc_type,
                 category=category,
                 quantity=quantity,
@@ -153,14 +183,15 @@ def staff_page():
                 counterparty=counterparty,
                 responsible=responsible,
             )
-            st.session_state.draft = res["draft"]
+            raw_draft = res.get("draft") or res.get("data") or {}
+            st.session_state.draft = normalize_draft(raw_draft)
             st.rerun()
 
 def admin_page():
     st.markdown('<div class="doc-title">ផ្ទាំងគ្រប់គ្រង Admin</div>', unsafe_allow_html=True)
     t1, t2, t3 = st.tabs(["ការកំណត់លេខ", "បញ្ជីលិខិតផ្លូវការ", "សំណើកែតម្រូវ"])
     with t1:
-        s = api("getSettings")["settings"]
+        s = api("getSettings").get("settings") or api("getSettings").get("data") or {}
         with st.form("settings"):
             prefix = st.text_input("អក្សរកាត់ / Prefix", s.get("prefix", "ក.ខ.គ./វ.ទ"))
             year = st.text_input("ឆ្នាំខ្លី", str(s.get("year_short", "២៧")))
@@ -171,13 +202,13 @@ def admin_page():
             api("saveSettings", username=st.session_state.user, prefix=prefix, year_short=year, out_next=out, in_next=inc)
             st.success("បានរក្សាទុក។")
     with t2:
-        records = api("listRecords")["records"]
+        records = api("listRecords").get("records") or api("listRecords").get("data") or []
         if records:
             st.dataframe(records, use_container_width=True, hide_index=True)
         else:
             st.info("មិនទាន់មានលិខិតផ្លូវការ។")
     with t3:
-        items = api("listCorrections")["corrections"]
+        items = api("listCorrections").get("corrections") or api("listCorrections").get("data") or []
         pending = [x for x in items if x.get("status") == "Pending"]
         if not pending:
             st.info("មិនមានសំណើកំពុងរង់ចាំ។")
