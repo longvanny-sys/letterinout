@@ -7,8 +7,7 @@ st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Noto+Sans+Khmer:wght@400;600;700&display=swap');
 
 :root {
-    --font-khmer-body: "Khmer OS Siemreap", "Khmer OS Battambang", "Khmer OS Content", "Noto Sans Khmer", "Battambang", sans-serif;
-    --font-khmer-title: "Khmer OS Muol Light", "Khmer OS Muol", "Noto Sans Khmer", sans-serif;
+    --font-khmer: "Khmer OS Siemreap", "Khmer OS Battambang", "Noto Sans Khmer", "Battambang", sans-serif;
 }
 
 [data-testid="stAppViewContainer"],
@@ -20,13 +19,13 @@ st.markdown("""<style>
 [data-testid="stWidgetLabel"],
 [data-testid="stWidgetLabel"] *,
 input, textarea, button, select {
-    font-family: var(--font-khmer-body) !important;
+    font-family: var(--font-khmer) !important;
 }
 
 .block-container {
-    padding-top: 0.85rem !important;
+    padding-top: 1rem !important;
     padding-bottom: 1.5rem !important;
-    max-width: 1200px !important;
+    max-width: 1120px !important;
 }
 
 [data-testid="stSidebar"] {
@@ -34,57 +33,79 @@ input, textarea, button, select {
 }
 [data-testid="stSidebar"],
 [data-testid="stSidebar"] * {
-    color: white !important;
-    font-family: var(--font-khmer-body) !important;
-    line-height: 1.4 !important;
-}
-
-.doc-title,
-.doc-title * {
-    font-family: var(--font-khmer-title) !important;
-    background: #174f80;
-    color: white;
-    padding: 10px 16px;
-    border-radius: 8px;
-    font-size: 18px;
-    font-weight: 400;
-    line-height: 1.6 !important;
-    margin-bottom: 10px !important;
-}
-
-.number-box {
-    background: #edf5ff;
-    border: 1px solid #b7d4f2;
-    padding: 12px 14px;
-    border-radius: 8px;
-    text-align: center;
-    margin-bottom: 10px !important;
-}
-.number-box h2,
-.number-box h2 * {
-    font-family: var(--font-khmer-title) !important;
-    color: #155b9c;
-    margin: 4px 0 !important;
-    font-size: 22px !important;
-    font-weight: 400 !important;
+    color: #ffffff !important;
+    font-family: var(--font-khmer) !important;
     line-height: 1.5 !important;
 }
 
-/* បង្រួមគំលាតលើក្រោមឱ្យសមល្មម */
-[data-testid="stVerticalBlock"] > div {
-    gap: 0.3rem !important;
+.doc-title {
+    background: linear-gradient(90deg, #123f6b 0%, #1d5f99 100%);
+    color: #ffffff !important;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 6px rgba(18, 63, 107, 0.15);
 }
-[data-testid="stMarkdownContainer"] p {
-    margin-bottom: 0.15rem !important;
-    line-height: 1.45 !important;
+
+.number-box {
+    background: #f0f7ff;
+    border: 1px solid #bfd9f7;
+    padding: 14px 16px;
+    border-radius: 10px;
+    text-align: center;
+    margin-bottom: 12px;
+    color: #123f6b;
+}
+.number-box h2 {
+    color: #155b9c !important;
+    margin: 4px 0 !important;
+    font-size: 24px !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
+}
+
+.rec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 18px;
+}
+.rec-item {
+    padding: 4px 0;
+    border-bottom: 1px dashed #e5ecf4;
+}
+.rec-item.full {
+    grid-column: 1 / -1;
+}
+.rec-label {
+    font-size: 13px;
+    color: #5a6b7c;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.rec-val {
+    font-size: 15px;
+    color: #111827;
+    line-height: 1.5;
+    margin-top: 2px;
+    word-break: break-word;
+}
+
+@media (max-width: 768px) {
+    .rec-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+[data-testid="stVerticalBlock"] > div {
+    gap: 0.35rem !important;
 }
 [data-testid="stTextInput"],
 [data-testid="stTextArea"],
 [data-testid="stRadio"] {
-    margin-bottom: 0.4rem !important;
-}
-[data-testid="stForm"] {
-    padding: 0.75rem 1rem !important;
+    margin-bottom: 0.45rem !important;
 }
 </style>""", unsafe_allow_html=True)
 
@@ -134,19 +155,24 @@ def normalize_draft(raw):
 
 def show_record(r):
     labels = [
-        ("លេខលិខិត", "document_no"),
-        ("កាលបរិច្ឆេទ", "date"),
-        ("ប្រភេទលិខិត", "doc_type"),
-        ("ប្រភេទឯកសារ", "category"),
-        ("ចំនួន", "quantity"),
-        ("កម្មវត្ថុ / ខ្លឹមសារ", "subject"),
-        ("អង្គភាព / អ្នកផ្ញើ-អ្នកទទួល", "counterparty"),
-        ("អ្នកទទួលបន្ទុក", "responsible"),
-        ("អ្នកបញ្ចូល", "created_by"),
+        ("លេខលិខិត", "document_no", False),
+        ("កាលបរិច្ឆេទ", "date", False),
+        ("ប្រភេទលិខិត", "doc_type", False),
+        ("ប្រភេទឯកសារ", "category", False),
+        ("ចំនួន", "quantity", False),
+        ("អ្នកទទួលបន្ទុក", "responsible", False),
+        ("អង្គភាព / អ្នកផ្ញើ-អ្នកទទួល", "counterparty", False),
+        ("អ្នកបញ្ចូល", "created_by", False),
+        ("កម្មវត្ថុ / ខ្លឹមសារ", "subject", True),
     ]
-    for label, key in labels:
-        st.markdown(f"**{label}**")
-        st.write(r.get(key, "—") or "—")
+    items_html = []
+    for label, key, is_full in labels:
+        val = str(r.get(key, "") or "—").strip() or "—"
+        cls = "rec-item full" if is_full else "rec-item"
+        items_html.append(
+            f'<div class="{cls}"><div class="rec-label">{label}</div><div class="rec-val">{val}</div></div>'
+        )
+    st.markdown(f'<div class="rec-grid">{"".join(items_html)}</div>', unsafe_allow_html=True)
 
 def login():
     st.markdown('<div class="doc-title">ប្រព័ន្ធកត់ត្រាលិខិតចេញ-ចូល</div>', unsafe_allow_html=True)
