@@ -6,13 +6,25 @@ st.set_page_config(page_title="ប្រព័ន្ធកត់ត្រាល�
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Noto+Sans+Khmer:wght@400;600;700&display=swap');
 
-html, body, [class*="css"], .stMarkdown, .stText, p, label, div, input, textarea, button {
-    font-family: "Khmer OS Siemreap", "Khmer OS Battambang", "Noto Sans Khmer", sans-serif !important;
-    line-height: 1.45 !important;
+:root {
+    --font-khmer-body: "Khmer OS Siemreap", "Khmer OS Battambang", "Khmer OS Content", "Noto Sans Khmer", "Battambang", sans-serif;
+    --font-khmer-title: "Khmer OS Muol Light", "Khmer OS Muol", "Noto Sans Khmer", sans-serif;
+}
+
+[data-testid="stAppViewContainer"],
+[data-testid="stAppViewContainer"] *,
+[data-testid="stMarkdownContainer"],
+[data-testid="stMarkdownContainer"] *,
+[data-testid="stHeading"],
+[data-testid="stHeading"] *,
+[data-testid="stWidgetLabel"],
+[data-testid="stWidgetLabel"] *,
+input, textarea, button, select {
+    font-family: var(--font-khmer-body) !important;
 }
 
 .block-container {
-    padding-top: 0.9rem !important;
+    padding-top: 0.85rem !important;
     padding-bottom: 1.5rem !important;
     max-width: 1200px !important;
 }
@@ -20,20 +32,23 @@ html, body, [class*="css"], .stMarkdown, .stText, p, label, div, input, textarea
 [data-testid="stSidebar"] {
     background: #123f6b !important;
 }
+[data-testid="stSidebar"],
 [data-testid="stSidebar"] * {
     color: white !important;
+    font-family: var(--font-khmer-body) !important;
     line-height: 1.4 !important;
 }
 
-.doc-title {
-    font-family: "Khmer OS Muol Light", "Noto Sans Khmer", sans-serif !important;
+.doc-title,
+.doc-title * {
+    font-family: var(--font-khmer-title) !important;
     background: #174f80;
     color: white;
     padding: 10px 16px;
     border-radius: 8px;
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 400;
-    line-height: 1.5 !important;
+    line-height: 1.6 !important;
     margin-bottom: 10px !important;
 }
 
@@ -45,25 +60,31 @@ html, body, [class*="css"], .stMarkdown, .stText, p, label, div, input, textarea
     text-align: center;
     margin-bottom: 10px !important;
 }
-.number-box h2 {
+.number-box h2,
+.number-box h2 * {
+    font-family: var(--font-khmer-title) !important;
     color: #155b9c;
     margin: 4px 0 !important;
-    font-size: 24px !important;
-    line-height: 1.3 !important;
+    font-size: 22px !important;
+    font-weight: 400 !important;
+    line-height: 1.5 !important;
 }
 
-/* បង្រួមគំលាតក្នុង show_record និង Form/Container */
+/* បង្រួមគំលាតលើក្រោមឱ្យសមល្មម */
 [data-testid="stVerticalBlock"] > div {
-    gap: 0.35rem !important;
+    gap: 0.3rem !important;
 }
 [data-testid="stMarkdownContainer"] p {
-    margin-bottom: 0.2rem !important;
+    margin-bottom: 0.15rem !important;
+    line-height: 1.45 !important;
 }
-[data-testid="stTextInput"], [data-testid="stTextArea"], [data-testid="stRadio"] {
-    margin-bottom: 0.45rem !important;
+[data-testid="stTextInput"],
+[data-testid="stTextArea"],
+[data-testid="stRadio"] {
+    margin-bottom: 0.4rem !important;
 }
 [data-testid="stForm"] {
-    padding: 0.8rem 1rem !important;
+    padding: 0.75rem 1rem !important;
 }
 </style>""", unsafe_allow_html=True)
 
