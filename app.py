@@ -102,8 +102,9 @@ input, textarea, button, select {
     overflow: visible !important;
 }
 
-.block-container {
-    padding-top: 1.25rem !important;
+.block-container,
+[data-testid="stAppViewContainer"] .main .block-container {
+    padding-top: 2.6rem !important;
     padding-bottom: 2.25rem !important;
     max-width: 1140px !important;
 }
@@ -156,12 +157,13 @@ input, textarea, button, select {
 .doc-title {
     background: linear-gradient(95deg, var(--navy-dark) 0%, var(--navy-main) 55%, var(--navy-light) 100%);
     color: #ffffff !important;
-    padding: 15px 22px;
+    padding: 18px 24px;
     border-radius: 12px;
     font-size: 20px;
     font-weight: 600 !important;
-    line-height: 1.75 !important;
-    margin-bottom: 1.15rem;
+    line-height: 1.8 !important;
+    margin-top: 4px;
+    margin-bottom: 1.25rem;
     box-shadow: 0 4px 12px rgba(15, 53, 89, 0.16);
 }
 
@@ -254,7 +256,7 @@ input, textarea, button, select {
     }
     .doc-title {
         font-size: 18px;
-        padding: 13px 16px;
+        padding: 15px 18px;
     }
 }
 
@@ -392,7 +394,7 @@ def login():
     st.markdown('<div class="doc-title">ប្រព័ន្ធកត់ត្រាលិខិតចេញ-ចូល</div>', unsafe_allow_html=True)
     st.caption("DOCUMENT REGISTER SYSTEM")
     st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
-    _, mid, _ = st.columns([1, 2.25, 1])
+    _, mid, _ = st.columns([0.45, 2.1, 0.45])
     with mid:
         with st.container(border=True):
             st.subheader("ចូលប្រើប្រាស់ប្រព័ន្ធ")
