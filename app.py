@@ -62,7 +62,6 @@ button[kind="header"] [data-testid="stIconMaterial"]::before {
     line-height: 1 !important;
     font-weight: 700 !important;
     color: #f5f7fa !important;
-    display: inline-block !important;
 }
 
 .block-container {
