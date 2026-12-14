@@ -42,27 +42,52 @@ input, textarea, button, select {
     font-weight: 500 !important;
 }
 
-/* ជំនួស Icon បើក/បិទ Sidebar ដោយនិមិត្តសញ្ញា ☰ */
-[data-testid="stSidebarCollapseButton"] [data-testid="stIconMaterial"],
-[data-testid="collapsedControl"] [data-testid="stIconMaterial"],
-button[kind="header"] [data-testid="stIconMaterial"] {
-    font-size: 0 !important;
-    line-height: 0 !important;
-    width: auto !important;
-    height: auto !important;
-    overflow: visible !important;
+/* ជំនួស Icon បើក/បិទ Sidebar ទាំងខាងក្រៅ និងខាងក្នុង ដោយនិមិត្តសញ្ញា ☰ */
+[data-testid="collapsedControl"],
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="stSidebarCollapseButton"] {
+    position: relative !important;
 }
 
-[data-testid="stSidebarCollapseButton"] [data-testid="stIconMaterial"]::before,
-[data-testid="collapsedControl"] [data-testid="stIconMaterial"]::before,
-button[kind="header"] [data-testid="stIconMaterial"]::before {
-    content: "☰";
+[data-testid="collapsedControl"] [data-testid="stIconMaterial"],
+[data-testid="collapsedControl"] span,
+[data-testid="stSidebarCollapsedControl"] [data-testid="stIconMaterial"],
+[data-testid="stSidebarCollapsedControl"] span,
+[data-testid="stSidebarCollapseButton"] [data-testid="stIconMaterial"],
+[data-testid="stSidebarCollapseButton"] span {
+    font-size: 0 !important;
+    line-height: 0 !important;
+    color: transparent !important;
+    opacity: 0 !important;
+    width: 0 !important;
+    overflow: hidden !important;
+}
+
+[data-testid="collapsedControl"] button::before,
+[data-testid="stSidebarCollapsedControl"] button::before {
+    content: "☰" !important;
     font-family: var(--font-khmer), sans-serif !important;
     font-size: 20px !important;
     line-height: 1 !important;
     font-weight: 700 !important;
-    color: #f5f7fa !important;
-    display: inline-block !important;
+    color: #0f3559 !important;
+    opacity: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+[data-testid="stSidebarCollapseButton"] button::before {
+    content: "☰" !important;
+    font-family: var(--font-khmer), sans-serif !important;
+    font-size: 20px !important;
+    line-height: 1 !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    opacity: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
 }
 
 .block-container {
@@ -602,54 +627,4 @@ def admin_page():
         sub_out, sub_in, sub_all = st.tabs(
             [
                 f"📤 លិខិតចេញ ({len(outgoing_rows)})",
-                f"📥 លិខិតចូល ({len(incoming_rows)})",
-                f"📋 បញ្ជីរួម ({len(records)})",
-            ]
-        )
-        with sub_out:
-            _render_records_table(outgoing_rows)
-        with sub_in:
-            _render_records_table(incoming_rows)
-        with sub_all:
-            _render_records_table(records)
-
-    with t3:
-        corr_res = api("listCorrections")
-        items = corr_res.get("corrections") or corr_res.get("data") or []
-        pending = [x for x in items if str(x.get("status", "")).lower() == "pending"]
-        if not pending:
-            st.info("មិនមានសំណើកំពុងរង់ចាំ។")
-        for x in pending:
-            cid = str(x.get("correction_id") or x.get("requestId") or "")
-            with st.expander(f'{x.get("document_no") or x.get("docNumber") or "—"} — {x.get("requested_by") or x.get("requestedBy") or "—"}'):
-                st.write("ចំណុចត្រូវកែ៖", x.get("field") or "—")
-                st.write("តម្លៃថ្មី៖", x.get("requested_value") or x.get("proposedChanges") or "—")
-                st.write("មូលហេតុ៖", x.get("reason") or "—")
-                with st.form("corr_" + cid):
-                    replacement = st.text_input("តម្លៃដែល Admin អនុម័ត", x.get("requested_value") or x.get("proposedChanges") or "")
-                    decision = st.radio("លទ្ធផល", ["Approved", "Rejected"], horizontal=True)
-                    if st.form_submit_button("ដោះស្រាយ", type="primary"):
-                        api(
-                            "resolveCorrection",
-                            correction_id=cid,
-                            username=st.session_state.user,
-                            decision=decision,
-                            replacement=replacement,
-                        )
-                        st.rerun()
-
-
-if "user" not in st.session_state:
-    login()
-else:
-    with st.sidebar:
-        st.markdown("## 📘 ប្រព័ន្ធលិខិត")
-        st.markdown("<div style='height: 4px;'></div>", unsafe_allow_html=True)
-        st.write("អ្នកប្រើ៖ " + st.session_state.user)
-        st.write("តួនាទី៖ " + ("Admin" if st.session_state.role == "admin" else "Staff"))
-        st.divider()
-        if st.button("ចាកចេញ", use_container_width=True):
-            for k in ["user", "role", "draft", "editing", "last_confirmed"]:
-                st.session_state.pop(k, None)
-            st.rerun()
-    admin_page() if st.session_state.role == "admin" else staff_page()
+                f"📥 លិខិតចូល ({len
