@@ -42,7 +42,7 @@ input, textarea, button, select {
     font-weight: 500 !important;
 }
 
-/* ជំនួស ouble_arrow_right / keyboard_double_arrow_right លើប៊ូតុង Sidebar ដោយ ☰ */
+/* ជំនួស double_arrow_right / keyboard_double_arrow_right លើប៊ូតុង Sidebar ដោយ ☰ */
 [data-testid="collapsedControl"],
 [data-testid="stSidebarCollapsedControl"],
 [data-testid="stSidebarCollapseButton"] {
@@ -88,7 +88,7 @@ input, textarea, button, select {
     display: inline-block !important;
 }
 
-/* ស្ដារ Icon ភ្នែក (visibility) ក្នុងប្រអប់ពាក្យសម្ងាត់ កុំឲ្យចេញជាអក្សរ visibili */
+/* ស្ដារ Icon ភ្នែក (visibility) ក្នុងប្រអប់ពាក្យសម្ងាត់ កុំឲ្យចេញជាអក្សរ visibility */
 [data-testid="stTextInput"] [data-testid="stIconMaterial"],
 [data-testid="stTextInput"] button [data-testid="stIconMaterial"] {
     font-family: "Material Symbols Rounded", "Material Icons" !important;
@@ -398,14 +398,30 @@ def login():
     with mid:
         with st.container(border=True):
             st.subheader("ចូលប្រើប្រាស់ប្រព័ន្ធ")
-            u = st.text_input("ឈ្មោះអ្នកប្រើប្រាស់", placeholder="បញ្ចូលឈ្មោះអ្នកប្រើប្រាស់", key="login_user")
-            p = st.text_input("ពាក្យសម្ងាត់", type="password", placeholder="បញ្ចូលពាក្យសម្ងាត់", key="login_pass")
-            ok = st.button("ចូលប្រើប្រាស់", type="primary", use_container_width=True, key="login_btn")
+            with st.form("login_form", clear_on_submit=False):
+                u = st.text_input(
+                    "ឈ្មោះអ្នកប្រើប្រាស់",
+                    placeholder="បញ្ចូលឈ្មោះអ្នកប្រើប្រាស់",
+                    key="login_user",
+                ).strip()
+                p = st.text_input(
+                    "ពាក្យសម្ងាត់",
+                    type="password",
+                    placeholder="បញ្ចូលពាក្យសម្ងាត់",
+                    key="login_pass",
+                )
+                ok = st.form_submit_button(
+                    "ចូលប្រើប្រាស់",
+                    type="primary",
+                    use_container_width=True,
+                    key="login_btn",
+                )
             if ok:
-                user = st.secrets.get("users", {}).get(u)
+                users = st.secrets.get("users", {})
+                user = users.get(u)
                 if user and user.get("password") == p:
                     st.session_state.user = u
-                    st.session_state.role = user.get("role", "staff").lower()
+                    st.session_state.role = str(user.get("role", "staff")).lower()
                     st.rerun()
                 else:
                     st.error("ឈ្មោះអ្នកប្រើប្រាស់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។")
