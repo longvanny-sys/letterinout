@@ -7,7 +7,7 @@ st.markdown("""<style>
 .block-container{padding-top:1.8rem;max-width:1200px}
 [data-testid="stSidebar"]{background:#123f6b}
 [data-testid="stSidebar"] *{color:white}
-.doc-title{background:#049131;color:white;padding:17px 18px;border-radius:8px;font-size:22px;font-weight:700}
+.doc-title{background:#17238f;color:white;padding:20px 18px;border-radius:8px;font-size:22px;font-weight:700}
 .number-box{background:#edf5ff;border:1px solid #b7d4f2;padding:10px;border-radius:10px;text-align:center}
 .number-box h2{color:#155b9c}
 </style>""", unsafe_allow_html=True)
