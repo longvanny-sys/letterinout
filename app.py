@@ -8,7 +8,7 @@ st.markdown("""<style>
 [data-testid="stSidebar"]{background:#123f6b}
 [data-testid="stSidebar"] *{color:white}
 .doc-title{background:#17238f;color:white;padding:20px 18px;border-radius:8px;font-size:22px;font-weight:700}
-.number-box{background:#edf5ff;border:1px solid #b7d4f2;padding:10px;border-radius:10px;text-align:center}
+.number-box{background:#edf5ff;border:1px solid #b7d4f2;padding:16px;border-radius:10px;text-align:center}
 .number-box h2{color:#155b9c}
 </style>""", unsafe_allow_html=True)
 
