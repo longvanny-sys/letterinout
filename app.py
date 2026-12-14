@@ -4,7 +4,7 @@ import requests
 
 st.set_page_config(page_title="ប្រព័ន្ធកត់ត្រាលិខិតចេញ-ចូល", page_icon="📘", layout="wide")
 st.markdown("""<style>
-.block-container{padding-top:1.2rem;max-width:1200px}
+.block-container{padding-top:1.5rem;max-width:1200px}
 [data-testid="stSidebar"]{background:#123f6b}
 [data-testid="stSidebar"] *{color:white}
 .doc-title{background:#174f80;color:white;padding:14px 18px;border-radius:8px;font-size:22px;font-weight:700}
