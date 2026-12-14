@@ -42,6 +42,29 @@ input, textarea, button, select {
     font-weight: 500 !important;
 }
 
+/* ជំនួស Icon បើក/បិទ Sidebar ដោយនិមិត្តសញ្ញា ☰ */
+[data-testid="stSidebarCollapseButton"] [data-testid="stIconMaterial"],
+[data-testid="collapsedControl"] [data-testid="stIconMaterial"],
+button[kind="header"] [data-testid="stIconMaterial"] {
+    font-size: 0 !important;
+    line-height: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+}
+
+[data-testid="stSidebarCollapseButton"] [data-testid="stIconMaterial"]::before,
+[data-testid="collapsedControl"] [data-testid="stIconMaterial"]::before,
+button[kind="header"] [data-testid="stIconMaterial"]::before {
+    content: "☰";
+    font-family: var(--font-khmer), sans-serif !important;
+    font-size: 18px !important;
+    line-height: 1 !important;
+    font-weight: 700 !important;
+    color: #0f3559 !important;
+    display: inline-block !important;
+}
+
 .block-container {
     padding-top: 1.25rem !important;
     padding-bottom: 2.25rem !important;
@@ -618,15 +641,3 @@ def admin_page():
 
 if "user" not in st.session_state:
     login()
-else:
-    with st.sidebar:
-        st.markdown("## 📘 ប្រព័ន្ធលិខិត")
-        st.markdown("<div style='height: 4px;'></div>", unsafe_allow_html=True)
-        st.write("អ្នកប្រើ៖ " + st.session_state.user)
-        st.write("តួនាទី៖ " + ("Admin" if st.session_state.role == "admin" else "Staff"))
-        st.divider()
-        if st.button("ចាកចេញ", use_container_width=True):
-            for k in ["user", "role", "draft", "editing", "last_confirmed"]:
-                st.session_state.pop(k, None)
-            st.rerun()
-    admin_page() if st.session_state.role == "admin" else staff_page()
