@@ -394,7 +394,7 @@ def login():
     st.markdown('<div class="doc-title">ប្រព័ន្ធកត់ត្រាលិខិតចេញ-ចូល</div>', unsafe_allow_html=True)
     st.caption("DOCUMENT REGISTER SYSTEM")
     st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
-    _, mid, _ = st.columns([0.45, 2.1, 0.45])
+    _, mid, _ = st.columns([1, 2.25, 1])
     with mid:
         with st.container(border=True):
             st.subheader("ចូលប្រើប្រាស់ប្រព័ន្ធ")
