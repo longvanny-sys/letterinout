@@ -25,7 +25,7 @@ input, textarea, button, select {
 .block-container {
     padding-top: 1rem !important;
     padding-bottom: 1.5rem !important;
-    max-width: 1120px !important;
+    max-width: 900px !important;
 }
 
 [data-testid="stSidebar"] {
