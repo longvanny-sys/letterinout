@@ -10,16 +10,12 @@ st.set_page_config(
 
 st.markdown(
     """<style>
-@import url('https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap');
-
 :root {
-    --font-khmer: "Khmer OS Battambang", "Khmer OS Siemreap", "Noto Sans Khmer", "Battambang", sans-serif;
+    --font-khmer: "Khmer OS Battambang", "Khmer OS Siemreap", sans-serif;
     --navy-dark: #0f3559;
     --navy-main: #123f6b;
     --navy-light: #1e609e;
-    --accent-teal: #0f766e;
     --surface-bg: #f4f7fb;
-    --card-bg: #ffffff;
     --soft-blue-bg: #eef5fc;
     --soft-blue-border: #c5dcf5;
     --text-main: #0f172a;
@@ -43,6 +39,7 @@ input, textarea, button, select {
     font-family: var(--font-khmer) !important;
     letter-spacing: 0px !important;
     text-shadow: none !important;
+    font-weight: 500 !important;
 }
 
 .block-container {
@@ -65,9 +62,10 @@ input, textarea, button, select {
 [data-testid="stSidebar"] * {
     color: #ffffff !important;
     font-family: var(--font-khmer) !important;
-    line-height: 1.65 !important;
+    line-height: 1.75 !important;
     letter-spacing: 0px !important;
     text-shadow: none !important;
+    font-weight: 500 !important;
 }
 [data-testid="stSidebar"] hr {
     border-color: rgba(255, 255, 255, 0.16) !important;
@@ -79,7 +77,7 @@ input, textarea, button, select {
     background-color: #ffffff !important;
     color: #0f3559 !important;
     border: 1px solid #cbd5e1 !important;
-    font-weight: 700 !important;
+    font-weight: 600 !important;
     opacity: 1 !important;
     visibility: visible !important;
 }
@@ -91,6 +89,7 @@ input, textarea, button, select {
 [data-testid="stSidebar"] .stButton > button p,
 [data-testid="stSidebar"] .stButton > button span {
     color: #0f3559 !important;
+    font-weight: 600 !important;
 }
 
 /* Page Title Banner */
@@ -99,9 +98,9 @@ input, textarea, button, select {
     color: #ffffff !important;
     padding: 15px 22px;
     border-radius: 12px;
-    font-size: 21px;
-    font-weight: 700;
-    line-height: 1.65;
+    font-size: 20px;
+    font-weight: 600 !important;
+    line-height: 1.75 !important;
     margin-bottom: 1.15rem;
     box-shadow: 0 4px 12px rgba(15, 53, 89, 0.16);
 }
@@ -120,21 +119,21 @@ input, textarea, button, select {
 }
 .number-box .num-caption {
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 600 !important;
     color: var(--text-muted);
-    line-height: 1.6;
+    line-height: 1.7 !important;
 }
 .number-box h2 {
     color: var(--navy-light) !important;
     margin: 6px 0 !important;
-    font-size: 26px !important;
-    font-weight: 700 !important;
-    line-height: 1.5 !important;
+    font-size: 25px !important;
+    font-weight: 600 !important;
+    line-height: 1.65 !important;
 }
 .number-box .num-meta {
     font-size: 14px;
     color: var(--navy-main);
-    line-height: 1.6;
+    line-height: 1.7 !important;
     margin-top: 2px;
 }
 
@@ -144,8 +143,8 @@ input, textarea, button, select {
     padding: 3px 10px;
     border-radius: 999px;
     font-size: 12.5px;
-    font-weight: 700;
-    line-height: 1.45;
+    font-weight: 600 !important;
+    line-height: 1.55 !important;
 }
 .badge-out {
     background-color: #dbeafe;
@@ -177,13 +176,13 @@ input, textarea, button, select {
 .rec-label {
     font-size: 13px;
     color: var(--text-muted);
-    font-weight: 600;
-    line-height: 1.55;
+    font-weight: 600 !important;
+    line-height: 1.65 !important;
 }
 .rec-val {
     font-size: 15px;
     color: var(--text-main);
-    line-height: 1.65;
+    line-height: 1.75 !important;
     margin-top: 4px;
     word-break: break-word;
 }
@@ -213,7 +212,7 @@ input, textarea, button, select {
     font-size: 14.5px !important;
     font-weight: 600 !important;
     color: var(--text-main) !important;
-    line-height: 1.6 !important;
+    line-height: 1.7 !important;
     margin-bottom: 0.25rem !important;
 }
 .stButton > button,
@@ -221,7 +220,7 @@ input, textarea, button, select {
     border-radius: 8px !important;
     padding: 0.52rem 1rem !important;
     font-weight: 600 !important;
-    line-height: 1.6 !important;
+    line-height: 1.7 !important;
 }
 [data-testid="stTabs"] [data-baseweb="tab-list"] {
     gap: 8px;
@@ -433,7 +432,6 @@ def staff_page():
             show_record(r)
         st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
 
-    # មិនប្រើ st.form ដើម្បីកុំឲ្យមានសារ Press Ctrl+Enter to submit form ពីដើមទី
     with st.container(border=True):
         doc_type = st.radio(
             "ប្រភេទលិខិត (បំបែកលេខ និង Sheet ដាច់ពីគ្នា)",
