@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 import requests
 import streamlit as st
 
@@ -7,6 +7,102 @@ st.set_page_config(
     page_icon="📘",
     layout="wide",
 )
+
+EN_MONTHS_SHORT = {
+    1: "Jan",
+    2: "Feb",
+    3: "Mar",
+    4: "Apr",
+    5: "May",
+    6: "Jun",
+    7: "Jul",
+    8: "Aug",
+    9: "Sep",
+    10: "Oct",
+    11: "Nov",
+    12: "Dec",
+}
+
+KH_MONTHS = {
+    1: "មករា",
+    2: "កុម្ភៈ",
+    3: "មីនា",
+    4: "មេសា",
+    5: "ឧសភា",
+    6: "មិថុនា",
+    7: "កក្កដា",
+    8: "សីហា",
+    9: "កញ្ញា",
+    10: "តុលា",
+    11: "វិច្ឆិកា",
+    12: "ធ្នូ",
+}
+
+KH_DIGITS = str.maketrans("0123456789", "០១២៣៤៥៦៧៨៩")
+
+
+def to_khmer_digits(text):
+    return str(text or "").translate(KH_DIGITS)
+
+
+def _parse_date_safe(val):
+    if val is None:
+        return None
+    if isinstance(val, datetime):
+        return val.date()
+    if isinstance(val, date):
+        return val
+
+    s = str(val).strip()
+    if not s or s == "—":
+        return None
+
+    # លុបផ្នែក "(Indochina Time)" ឬ "00:00:00 GMT+0700" ចេញ
+    if "(" in s:
+        s = s.split("(", 1)[0].strip()
+
+    formats = [
+        "%Y-%m-%d",
+        "%m/%d/%Y",
+        "%d/%m/%Y",
+        "%Y/%m/%d",
+        "%d-%m-%Y",
+        "%m-%d-%Y",
+        "%d-%b-%Y",
+        "%a %b %d %Y %H:%M:%S GMT%z",
+        "%a %b %d %Y %H:%M:%S GMT",
+        "%a %b %d %Y",
+    ]
+    for fmt in formats:
+        try:
+            return datetime.strptime(s, fmt).date()
+        except ValueError:
+            continue
+
+    # ប្រសិនបើមានទម្រង់ដូច "Mon Dec 14 2026 ..." ព្យាយាមចាប់យក ៤ ផ្នែកដំបូង (DayName Month Day Year)
+    parts = s.split()
+    if len(parts) >= 4:
+        short_4 = " ".join(parts[:4])
+        try:
+            return datetime.strptime(short_4, "%a %b %d %Y").date()
+        except ValueError:
+            pass
+
+    try:
+        return datetime.fromisoformat(s.replace("Z", "+00:00")).date()
+    except ValueError:
+        return None
+
+
+def format_date_display(val):
+    d = _parse_date_safe(val)
+    if not d:
+        s = str(val or "—").strip() or "—"
+        if "(" in s:
+            s = s.split("(", 1)[0].strip()
+        return s
+    return f"{d.day:02d}-{EN_MONTHS_SHORT[d.month]}-{d.year}"
+
 
 st.markdown(
     """<style>
@@ -357,7 +453,8 @@ def normalize_draft(raw):
     d = dict(raw)
     d["draft_id"] = d.get("draft_id") or d.get("draftId") or ""
     d["document_no"] = d.get("document_no") or d.get("docNumber") or ""
-    d["date"] = d.get("date") or d.get("docDate") or ""
+    raw_date = d.get("date") or d.get("docDate") or ""
+    d["date"] = format_date_display(raw_date)
     d["doc_type"] = to_khmer_doc_type(d.get("doc_type") or d.get("docType") or "")
     d["counterparty"] = d.get("counterparty") or d.get("senderOrReceiver") or ""
     d["created_by"] = d.get("created_by") or d.get("requestedBy") or st.session_state.get("user", "")
@@ -381,6 +478,8 @@ def show_record(r):
         raw_val = r.get(key, "")
         if key == "doc_type":
             val = doc_badge_html(raw_val)
+        elif key in ("date", "docDate"):
+            val = format_date_display(raw_val)
         else:
             val = str(raw_val or "—").strip() or "—"
         cls = "rec-item full" if is_full else "rec-item"
@@ -457,7 +556,7 @@ def staff_page():
                 if not isinstance(rec, dict):
                     rec = {}
                 rec.setdefault("document_no", rec.get("docNumber") or d.get("document_no", ""))
-                rec.setdefault("date", d.get("date", ""))
+                rec.setdefault("date", format_date_display(rec.get("docDate") or d.get("date", "")))
                 rec.setdefault("doc_type", d.get("doc_type", ""))
                 rec.setdefault("category", d.get("category", ""))
                 rec.setdefault("quantity", d.get("quantity", ""))
@@ -582,12 +681,13 @@ def _render_records_table(rows):
 
     formatted_rows = []
     for r in rows:
+        raw_date = r.get("docDate") or r.get("date") or ""
         formatted_rows.append(
             {
                 "Sheet": r.get("sheetName") or ("Outgoing" if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "OUTGOING" else "Incoming"),
                 "ប្រភេទលិខិត": to_khmer_doc_type(r.get("docType") or r.get("doc_type")),
                 "លេខលិខិត": r.get("docNumber") or r.get("document_no") or "",
-                "កាលបរិច្ឆេទ": r.get("docDate") or r.get("date") or "",
+                "កាលបរិច្ឆេទ": format_date_display(raw_date),
                 "កម្មវត្ថុ": r.get("subject") or "",
                 "អង្គភាពពាក់ព័ន្ធ": r.get("senderOrReceiver") or r.get("counterparty") or "",
                 "កំណត់សម្គាល់": r.get("notes") or "",
@@ -676,34 +776,4 @@ def admin_page():
         for x in pending:
             cid = str(x.get("correction_id") or x.get("requestId") or "")
             with st.expander(f'{x.get("document_no") or x.get("docNumber") or "—"} — {x.get("requested_by") or x.get("requestedBy") or "—"}'):
-                st.write("ចំណុចត្រូវកែ៖", x.get("field") or "—")
-                st.write("តម្លៃថ្មី៖", x.get("requested_value") or x.get("proposedChanges") or "—")
-                st.write("មូលហេតុ៖", x.get("reason") or "—")
-                with st.form("corr_" + cid):
-                    replacement = st.text_input("តម្លៃដែល Admin អនុម័ត", x.get("requested_value") or x.get("proposedChanges") or "")
-                    decision = st.radio("លទ្ធផល", ["Approved", "Rejected"], horizontal=True)
-                    if st.form_submit_button("ដោះស្រាយ", type="primary"):
-                        api(
-                            "resolveCorrection",
-                            correction_id=cid,
-                            username=st.session_state.user,
-                            decision=decision,
-                            replacement=replacement,
-                        )
-                        st.rerun()
-
-
-if "user" not in st.session_state:
-    login()
-else:
-    with st.sidebar:
-        st.markdown("## 📘 ប្រព័ន្ធលិខិត")
-        st.markdown("<div style='height: 4px;'></div>", unsafe_allow_html=True)
-        st.write("អ្នកប្រើ៖ " + st.session_state.user)
-        st.write("តួនាទី៖ " + ("Admin" if st.session_state.role == "admin" else "Staff"))
-        st.divider()
-        if st.button("ចាកចេញ", use_container_width=True):
-            for k in ["user", "role", "draft", "editing", "last_confirmed"]:
-                st.session_state.pop(k, None)
-            st.rerun()
-    admin_page() if st.session_state.role == "admin" else staff_page()
+                st.write("ចំណុចត្រូវកែ៖
