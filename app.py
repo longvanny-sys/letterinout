@@ -641,3 +641,15 @@ def admin_page():
 
 if "user" not in st.session_state:
     login()
+else:
+    with st.sidebar:
+        st.markdown("## 📘 ប្រព័ន្ធលិខិត")
+        st.markdown("<div style='height: 4px;'></div>", unsafe_allow_html=True)
+        st.write("អ្នកប្រើ៖ " + st.session_state.user)
+        st.write("តួនាទី៖ " + ("Admin" if st.session_state.role == "admin" else "Staff"))
+        st.divider()
+        if st.button("ចាកចេញ", use_container_width=True):
+            for k in ["user", "role", "draft", "editing", "last_confirmed"]:
+                st.session_state.pop(k, None)
+            st.rerun()
+    admin_page() if st.session_state.role == "admin" else staff_page()
