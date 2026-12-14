@@ -429,7 +429,7 @@ def staff_page():
             with c1:
                 category = st.text_input("ប្រភេទឯកសារ", placeholder="ឧ. លិខិតអញ្ជើញ, របាយការណ៍, សំណើ...")
             with c2:
-                quantity = st.text_input("ចំនួន", value="០១ច្បាប់")
+                quantity = st.text_input("ចំនួន", value="-")
 
             subject = st.text_area(
                 "កម្មវត្ថុ / ខ្លឹមសារលិខិត",
