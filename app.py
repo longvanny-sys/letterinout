@@ -61,7 +61,7 @@ button[kind="header"] [data-testid="stIconMaterial"]::before {
     font-size: 18px !important;
     line-height: 1 !important;
     font-weight: 700 !important;
-    color: #0f3559 !important;
+    color: #f5f7fa !important;
     display: inline-block !important;
 }
 
