@@ -375,30 +375,28 @@ def staff_page():
                 st.rerun()
         with b:
             if st.button("✎ កែប្រែ", use_container_width=True):
-                st.session_state.editing = True
+                st.session_state.editing = not st.session_state.get("editing", False)
                 st.rerun()
 
         if st.session_state.get("editing"):
             st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
             with st.container(border=True):
                 st.markdown("**កែប្រែព័ត៌មានសេចក្តីព្រាង**")
-                with st.form("edit"):
-                    category = st.text_input("ប្រភេទឯកសារ", d.get("category", ""))
-                    quantity = st.text_input("ចំនួន", d.get("quantity", ""))
-                    subject = st.text_area("កម្មវត្ថុ / ខ្លឹមសារ", d.get("subject", ""))
-                    counterparty = st.text_input("អង្គភាព / អ្នកផ្ញើ-អ្នកទទួល", d.get("counterparty", ""))
-                    responsible = st.text_input("អ្នកទទួលបន្ទុក", d.get("responsible", ""))
-                    save = st.form_submit_button("រក្សាទុកការកែប្រែ និងពិនិត្យម្ដងទៀត", type="primary")
-                if save:
+                category_edit = st.text_input("ប្រភេទឯកសារ", d.get("category", ""), key="edit_category")
+                quantity_edit = st.text_input("ចំនួន", d.get("quantity", ""), key="edit_quantity")
+                subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារ", d.get("subject", ""), key="edit_subject")
+                counterparty_edit = st.text_input("អង្គភាព / អ្នកផ្ញើ-អ្នកទទួល", d.get("counterparty", ""), key="edit_counterparty")
+                responsible_edit = st.text_input("អ្នកទទួលបន្ទុក", d.get("responsible", ""), key="edit_responsible")
+                if st.button("រក្សាទុកការកែប្រែ និងពិនិត្យម្ដងទៀត", type="primary", key="save_edit_btn"):
                     res = api(
                         "updateDraft",
                         draft_id=d["draft_id"],
                         username=st.session_state.user,
-                        category=category,
-                        quantity=quantity,
-                        subject=subject,
-                        counterparty=counterparty,
-                        responsible=responsible,
+                        category=category_edit,
+                        quantity=quantity_edit,
+                        subject=subject_edit,
+                        counterparty=counterparty_edit,
+                        responsible=responsible_edit,
                     )
                     st.session_state.draft = normalize_draft(res.get("draft") or res.get("data") or {})
                     st.session_state.editing = False
@@ -413,37 +411,38 @@ def staff_page():
             show_record(r)
         st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
 
-    # ដាក់ Radio នៅខាងក្រៅ Form ដើម្បីឲ្យ Label ប្តូរភ្លាមៗពេលជ្រើសរើសលិខិតចេញ / លិខិតចូល
+    # មិនប្រើ st.form ដើម្បីកុំឲ្យមានសារ Press Ctrl+Enter to submit form ពីដើមទី
     with st.container(border=True):
         doc_type = st.radio(
             "ប្រភេទលិខិត (បំបែកលេខ និង Sheet ដាច់ពីគ្នា)",
             ["លិខិតចេញ", "លិខិតចូល"],
             horizontal=True,
+            key="new_doc_type",
         )
         is_outgoing = doc_type == "លិខិតចេញ"
         cp_label = "អ្នកទទួល / អង្គភាពទទួល" if is_outgoing else "អ្នកផ្ញើ / អង្គភាពផ្ញើ"
         cp_placeholder = "ឧ. ក្រសួង / មន្ទីរ / អង្គភាពទទួល..." if is_outgoing else "ឧ. ក្រសួង / មន្ទីរ / អង្គភាពផ្ញើមក..."
 
-        with st.form("new"):
-            c1, c2 = st.columns([2, 1])
-            with c1:
-                category = st.text_input("ប្រភេទឯកសារ", placeholder="ឧ. លិខិតអញ្ជើញ, របាយការណ៍, សំណើ...")
-            with c2:
-                quantity = st.text_input("ចំនួន", value="")
+        c1, c2 = st.columns([2, 1])
+        with c1:
+            category = st.text_input("ប្រភេទឯកសារ", placeholder="ឧ. លិខិតអញ្ជើញ, របាយការណ៍, សំណើ...", key="new_category")
+        with c2:
+            quantity = st.text_input("ចំនួន", value="", key="new_quantity")
 
-            subject = st.text_area(
-                "កម្មវត្ថុ / ខ្លឹមសារលិខិត",
-                height=105,
-                placeholder="សរសេរកម្មវត្ថុ ឬខ្លឹមសារសង្ខេបនៃលិខិត...",
-            )
+        subject = st.text_area(
+            "កម្មវត្ថុ / ខ្លឹមសារលិខិត",
+            height=105,
+            placeholder="សរសេរកម្មវត្ថុ ឬខ្លឹមសារសង្ខេបនៃលិខិត...",
+            key="new_subject",
+        )
 
-            c3, c4 = st.columns(2)
-            with c3:
-                counterparty = st.text_input(cp_label, placeholder=cp_placeholder)
-            with c4:
-                responsible = st.text_input("អ្នកទទួលបន្ទុក / អ្នកកត់ត្រា", placeholder="ឈ្មោះមន្ត្រីទទួលបន្ទុក")
+        c3, c4 = st.columns(2)
+        with c3:
+            counterparty = st.text_input(cp_label, placeholder=cp_placeholder, key="new_counterparty")
+        with c4:
+            responsible = st.text_input("អ្នកទទួលបន្ទុក / អ្នកកត់ត្រា", placeholder="ឈ្មោះមន្ត្រីទទួលបន្ទុក", key="new_responsible")
 
-            submit = st.form_submit_button("ស្នើលេខ", type="primary", use_container_width=True)
+        submit = st.button("ស្នើលេខ", type="primary", use_container_width=True, key="new_submit_btn")
 
         if submit:
             missing = [
