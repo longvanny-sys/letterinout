@@ -776,4 +776,34 @@ def admin_page():
         for x in pending:
             cid = str(x.get("correction_id") or x.get("requestId") or "")
             with st.expander(f'{x.get("document_no") or x.get("docNumber") or "—"} — {x.get("requested_by") or x.get("requestedBy") or "—"}'):
-                st.write("ចំណុចត្រូវកែ៖
+                st.write("ចំណុចត្រូវកែ៖", x.get("field") or "—")
+                st.write("តម្លៃថ្មី៖", x.get("requested_value") or x.get("proposedChanges") or "—")
+                st.write("មូលហេតុ៖", x.get("reason") or "—")
+                with st.form("corr_" + cid):
+                    replacement = st.text_input("តម្លៃដែល Admin អនុម័ត", x.get("requested_value") or x.get("proposedChanges") or "")
+                    decision = st.radio("លទ្ធផល", ["Approved", "Rejected"], horizontal=True)
+                    if st.form_submit_button("ដោះស្រាយ", type="primary"):
+                        api(
+                            "resolveCorrection",
+                            correction_id=cid,
+                            username=st.session_state.user,
+                            decision=decision,
+                            replacement=replacement,
+                        )
+                        st.rerun()
+
+
+if "user" not in st.session_state:
+    login()
+else:
+    with st.sidebar:
+        st.markdown("## 📘 ប្រព័ន្ធលិខិត")
+        st.markdown("<div style='height: 4px;'></div>", unsafe_allow_html=True)
+        st.write("អ្នកប្រើ៖ " + st.session_state.user)
+        st.write("តួនាទី៖ " + ("Admin" if st.session_state.role == "admin" else "Staff"))
+        st.divider()
+        if st.button("ចាកចេញ", use_container_width=True):
+            for k in ["user", "role", "draft", "editing", "last_confirmed"]:
+                st.session_state.pop(k, None)
+            st.rerun()
+    admin_page() if st.session_state.role == "admin" else staff_page()
