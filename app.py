@@ -42,7 +42,7 @@ input, textarea, button, select {
     font-weight: 500 !important;
 }
 
-/* ជំនួស Icon បើក/បិទ Sidebar ទាំងខាងក្រៅ និងខាងក្នុង ដោយនិមិត្តសញ្ញា ☰ */
+/* ជំនួស ouble_arrow_right / keyboard_double_arrow_right ដោយ icon ☰ ស្អាតគ្មានអក្សរជាន់ */
 [data-testid="collapsedControl"],
 [data-testid="stSidebarCollapsedControl"],
 [data-testid="stSidebarCollapseButton"] {
@@ -54,40 +54,48 @@ input, textarea, button, select {
 [data-testid="stSidebarCollapsedControl"] [data-testid="stIconMaterial"],
 [data-testid="stSidebarCollapsedControl"] span,
 [data-testid="stSidebarCollapseButton"] [data-testid="stIconMaterial"],
-[data-testid="stSidebarCollapseButton"] span {
+[data-testid="stSidebarCollapseButton"] span,
+[data-testid="stHeader"] button [data-testid="stIconMaterial"] {
     font-size: 0 !important;
     line-height: 0 !important;
     color: transparent !important;
     opacity: 0 !important;
     width: 0 !important;
+    max-width: 0 !important;
     overflow: hidden !important;
+    display: inline-block !important;
 }
 
-[data-testid="collapsedControl"] button::before,
-[data-testid="stSidebarCollapsedControl"] button::before {
+[data-testid="collapsedControl"] button,
+[data-testid="stSidebarCollapsedControl"] button,
+[data-testid="stHeader"] [data-testid="stSidebarCollapsedControl"] {
+    position: relative !important;
+    width: auto !important;
+    min-width: 34px !important;
+    overflow: visible !important;
+}
+
+[data-testid="collapsedControl"] button::after,
+[data-testid="stSidebarCollapsedControl"] button::after {
     content: "☰" !important;
     font-family: var(--font-khmer), sans-serif !important;
     font-size: 20px !important;
     line-height: 1 !important;
     font-weight: 700 !important;
     color: #0f3559 !important;
-    opacity: 1 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+    visibility: visible !important;
+    display: inline-block !important;
 }
 
-[data-testid="stSidebarCollapseButton"] button::before {
+[data-testid="stSidebarCollapseButton"] button::after {
     content: "☰" !important;
     font-family: var(--font-khmer), sans-serif !important;
     font-size: 20px !important;
     line-height: 1 !important;
     font-weight: 700 !important;
     color: #ffffff !important;
-    opacity: 1 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+    visibility: visible !important;
+    display: inline-block !important;
 }
 
 .block-container {
