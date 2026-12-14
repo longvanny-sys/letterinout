@@ -42,7 +42,7 @@ input, textarea, button, select {
     font-weight: 500 !important;
 }
 
-/* ជំនួស ouble_arrow_right / keyboard_double_arrow_right ដោយ icon ☰ ស្អាតគ្មានអក្សរជាន់ */
+/* ជំនួស ouble_arrow_right / keyboard_double_arrow_right លើប៊ូតុង Sidebar ដោយ ☰ */
 [data-testid="collapsedControl"],
 [data-testid="stSidebarCollapsedControl"],
 [data-testid="stSidebarCollapseButton"] {
@@ -54,8 +54,7 @@ input, textarea, button, select {
 [data-testid="stSidebarCollapsedControl"] [data-testid="stIconMaterial"],
 [data-testid="stSidebarCollapsedControl"] span,
 [data-testid="stSidebarCollapseButton"] [data-testid="stIconMaterial"],
-[data-testid="stSidebarCollapseButton"] span,
-[data-testid="stHeader"] button [data-testid="stIconMaterial"] {
+[data-testid="stSidebarCollapseButton"] span {
     font-size: 0 !important;
     line-height: 0 !important;
     color: transparent !important;
@@ -64,15 +63,6 @@ input, textarea, button, select {
     max-width: 0 !important;
     overflow: hidden !important;
     display: inline-block !important;
-}
-
-[data-testid="collapsedControl"] button,
-[data-testid="stSidebarCollapsedControl"] button,
-[data-testid="stHeader"] [data-testid="stSidebarCollapsedControl"] {
-    position: relative !important;
-    width: auto !important;
-    min-width: 34px !important;
-    overflow: visible !important;
 }
 
 [data-testid="collapsedControl"] button::after,
@@ -96,6 +86,20 @@ input, textarea, button, select {
     color: #ffffff !important;
     visibility: visible !important;
     display: inline-block !important;
+}
+
+/* ស្ដារ Icon ភ្នែក (visibility) ក្នុងប្រអប់ពាក្យសម្ងាត់ កុំឲ្យចេញជាអក្សរ visibili */
+[data-testid="stTextInput"] [data-testid="stIconMaterial"],
+[data-testid="stTextInput"] button [data-testid="stIconMaterial"] {
+    font-family: "Material Symbols Rounded", "Material Icons" !important;
+    font-size: 20px !important;
+    line-height: 1 !important;
+    font-weight: normal !important;
+    color: #475569 !important;
+    opacity: 1 !important;
+    width: auto !important;
+    max-width: none !important;
+    overflow: visible !important;
 }
 
 .block-container {
@@ -387,15 +391,14 @@ def show_record(r):
 def login():
     st.markdown('<div class="doc-title">ប្រព័ន្ធកត់ត្រាលិខិតចេញ-ចូល</div>', unsafe_allow_html=True)
     st.caption("DOCUMENT REGISTER SYSTEM")
-    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
-    _, mid, _ = st.columns([1, 2.25, 1])
+    st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
+    _, mid, _ = st.columns([0.45, 2.1, 0.45])
     with mid:
         with st.container(border=True):
             st.subheader("ចូលប្រើប្រាស់ប្រព័ន្ធ")
-            with st.form("login"):
-                u = st.text_input("ឈ្មោះអ្នកប្រើប្រាស់")
-                p = st.text_input("ពាក្យសម្ងាត់", type="password")
-                ok = st.form_submit_button("ចូលប្រើប្រាស់", type="primary", use_container_width=True)
+            u = st.text_input("ឈ្មោះអ្នកប្រើប្រាស់", placeholder="បញ្ចូលឈ្មោះអ្នកប្រើប្រាស់", key="login_user")
+            p = st.text_input("ពាក្យសម្ងាត់", type="password", placeholder="បញ្ចូលពាក្យសម្ងាត់", key="login_pass")
+            ok = st.button("ចូលប្រើប្រាស់", type="primary", use_container_width=True, key="login_btn")
             if ok:
                 user = st.secrets.get("users", {}).get(u)
                 if user and user.get("password") == p:
