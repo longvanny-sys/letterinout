@@ -58,10 +58,11 @@ button[kind="header"] [data-testid="stIconMaterial"] {
 button[kind="header"] [data-testid="stIconMaterial"]::before {
     content: "☰";
     font-family: var(--font-khmer), sans-serif !important;
-    font-size: 18px !important;
+    font-size: 20px !important;
     line-height: 1 !important;
     font-weight: 700 !important;
     color: #f5f7fa !important;
+    display: inline-block !important;
 }
 
 .block-container {
