@@ -61,7 +61,7 @@ input, textarea, button, select {
 }
 [data-testid="stSidebar"],
 [data-testid="stSidebar"] * {
-    color: #f8fafc !important;
+    color: #f20521 !important;
     font-family: var(--font-khmer) !important;
     line-height: 1.6 !important;
 }
