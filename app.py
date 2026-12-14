@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 import requests
 import streamlit as st
 
@@ -7,6 +7,107 @@ st.set_page_config(
     page_icon="📘",
     layout="wide",
 )
+
+EN_MONTHS_SHORT = {
+    1: "Jan",
+    2: "Feb",
+    3: "Mar",
+    4: "Apr",
+    5: "May",
+    6: "Jun",
+    7: "Jul",
+    8: "Aug",
+    9: "Sep",
+    10: "Oct",
+    11: "Nov",
+    12: "Dec",
+}
+
+KH_MONTHS = {
+    1: "មករា",
+    2: "កុម្ភៈ",
+    3: "មីនា",
+    4: "មេសា",
+    5: "ឧសភា",
+    6: "មិថុនា",
+    7: "កក្កដា",
+    8: "សីហា",
+    9: "កញ្ញា",
+    10: "តុលា",
+    11: "វិច្ឆិកា",
+    12: "ធ្នូ",
+}
+
+KH_DIGITS = str.maketrans("0123456789", "០១២៣៤៥៦៧៨៩")
+
+
+def to_khmer_digits(text):
+    return str(text or "").translate(KH_DIGITS)
+
+
+def _parse_date_safe(val):
+    if val is None:
+        return None
+    if isinstance(val, datetime):
+        return val.date()
+    if isinstance(val, date):
+        return val
+
+    s = str(val).strip()
+    if not s or s == "—":
+        return None
+
+    if "(" in s:
+        s = s.split("(", 1)[0].strip()
+
+    formats = [
+        "%Y-%m-%d",
+        "%Y/%m/%d",
+        "%d-%m-%Y",
+        "%d/%m/%Y",
+        "%d-%b-%Y",
+        "%Y-%m-%dT%H:%M:%S.%fZ",
+        "%Y-%m-%dT%H:%M:%SZ",
+        "%Y-%m-%dT%H:%M:%S.%f%z",
+        "%Y-%m-%dT%H:%M:%S%z",
+        "%a %b %d %Y %H:%M:%S GMT%z",
+        "%a %b %d %Y %H:%M:%S GMT",
+    ]
+    for fmt in formats:
+        try:
+            return datetime.strptime(s, fmt).date()
+        except ValueError:
+            continue
+
+    try:
+        return datetime.fromisoformat(s.replace("Z", "+00:00")).date()
+    except ValueError:
+        return None
+
+
+def format_date_en_short(val):
+    d = _parse_date_safe(val)
+    if not d:
+        return str(val or "—").strip() or "—"
+    return f"{d.day:02d}-{EN_MONTHS_SHORT[d.month]}-{d.year}"
+
+
+def format_date_khmer(val):
+    d = _parse_date_safe(val)
+    if not d:
+        return str(val or "—").strip() or "—"
+    day_kh = to_khmer_digits(f"{d.day:02d}")
+    month_kh = KH_MONTHS[d.month]
+    year_kh = to_khmer_digits(str(d.year))
+    return f"{day_kh} {month_kh} {year_kh}"
+
+
+def format_date_both(val):
+    d = _parse_date_safe(val)
+    if not d:
+        return str(val or "—").strip() or "—"
+    return f"{format_date_khmer(d)} ({format_date_en_short(d)})"
+
 
 st.markdown(
     """<style>
@@ -357,7 +458,8 @@ def normalize_draft(raw):
     d = dict(raw)
     d["draft_id"] = d.get("draft_id") or d.get("draftId") or ""
     d["document_no"] = d.get("document_no") or d.get("docNumber") or ""
-    d["date"] = d.get("date") or d.get("docDate") or ""
+    raw_date = d.get("date") or d.get("docDate") or ""
+    d["date"] = format_date_both(raw_date)
     d["doc_type"] = to_khmer_doc_type(d.get("doc_type") or d.get("docType") or "")
     d["counterparty"] = d.get("counterparty") or d.get("senderOrReceiver") or ""
     d["created_by"] = d.get("created_by") or d.get("requestedBy") or st.session_state.get("user", "")
@@ -381,6 +483,8 @@ def show_record(r):
         raw_val = r.get(key, "")
         if key == "doc_type":
             val = doc_badge_html(raw_val)
+        elif key in ("date", "docDate"):
+            val = format_date_both(raw_val)
         else:
             val = str(raw_val or "—").strip() or "—"
         cls = "rec-item full" if is_full else "rec-item"
@@ -452,258 +556,4 @@ def staff_page():
         a, b = st.columns(2)
         with a:
             if st.button("✓ រួចរាល់ — បញ្ជាក់ជាផ្លូវការ", type="primary", use_container_width=True):
-                res = api("confirmDraft", draft_id=d["draft_id"], username=st.session_state.user)
-                rec = res.get("record") or res.get("data") or {}
-                if not isinstance(rec, dict):
-                    rec = {}
-                rec.setdefault("document_no", rec.get("docNumber") or d.get("document_no", ""))
-                rec.setdefault("date", d.get("date", ""))
-                rec.setdefault("doc_type", d.get("doc_type", ""))
-                rec.setdefault("category", d.get("category", ""))
-                rec.setdefault("quantity", d.get("quantity", ""))
-                rec.setdefault("subject", d.get("subject", ""))
-                rec.setdefault("counterparty", d.get("counterparty", ""))
-                rec.setdefault("responsible", d.get("responsible", ""))
-                rec.setdefault("created_by", d.get("created_by", st.session_state.user))
-                rec["target_sheet"] = rec.get("targetSheet") or (
-                    "Outgoing" if normalize_doc_code(d.get("doc_type")) == "OUTGOING" else "Incoming"
-                )
-                st.session_state.last_confirmed = rec
-                st.session_state.draft = None
-                st.rerun()
-        with b:
-            if st.button("✎ កែប្រែ", use_container_width=True):
-                st.session_state.editing = not st.session_state.get("editing", False)
-                st.rerun()
-
-        if st.session_state.get("editing"):
-            st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
-            with st.container(border=True):
-                st.markdown("**កែប្រែព័ត៌មានសេចក្តីព្រាង**")
-                category_edit = st.text_input("ប្រភេទឯកសារ", d.get("category", ""), key="edit_category")
-                quantity_edit = st.text_input("ចំនួន", d.get("quantity", ""), key="edit_quantity")
-                subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារ", d.get("subject", ""), key="edit_subject")
-                counterparty_edit = st.text_input("អង្គភាព / អ្នកផ្ញើ-អ្នកទទួល", d.get("counterparty", ""), key="edit_counterparty")
-                responsible_edit = st.text_input("អ្នកទទួលបន្ទុក", d.get("responsible", ""), key="edit_responsible")
-                if st.button("រក្សាទុកការកែប្រែ និងពិនិត្យម្ដងទៀត", type="primary", key="save_edit_btn"):
-                    res = api(
-                        "updateDraft",
-                        draft_id=d["draft_id"],
-                        username=st.session_state.user,
-                        category=category_edit,
-                        quantity=quantity_edit,
-                        subject=subject_edit,
-                        counterparty=counterparty_edit,
-                        responsible=responsible_edit,
-                    )
-                    st.session_state.draft = normalize_draft(res.get("draft") or res.get("data") or {})
-                    st.session_state.editing = False
-                    st.rerun()
-        return
-
-    if st.session_state.get("last_confirmed"):
-        r = st.session_state.pop("last_confirmed")
-        sheet_label = r.get("target_sheet") or ("Outgoing" if normalize_doc_code(r.get("doc_type")) == "OUTGOING" else "Incoming")
-        st.success(f"បានចេញលេខផ្លូវការ៖ {r['document_no']} (រក្សាទុកក្នុង Sheet: {sheet_label})")
-        with st.container(border=True):
-            show_record(r)
-        st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
-
-    with st.container(border=True):
-        doc_type = st.radio(
-            "ប្រភេទលិខិត (បំបែកលេខ និង Sheet ដាច់ពីគ្នា)",
-            ["លិខិតចេញ", "លិខិតចូល"],
-            horizontal=True,
-            key="new_doc_type",
-        )
-        is_outgoing = doc_type == "លិខិតចេញ"
-        cp_label = "អ្នកទទួល / អង្គភាពទទួល" if is_outgoing else "អ្នកផ្ញើ / អង្គភាពផ្ញើ"
-        cp_placeholder = "ឧ. ក្រសួង / មន្ទីរ / អង្គភាពទទួល..." if is_outgoing else "ឧ. ក្រសួង / មន្ទីរ / អង្គភាពផ្ញើមក..."
-
-        c1, c2 = st.columns([2, 1])
-        with c1:
-            category = st.text_input("ប្រភេទឯកសារ", placeholder="ឧ. លិខិតអញ្ជើញ, របាយការណ៍, សំណើ...", key="new_category")
-        with c2:
-            quantity = st.text_input("ចំនួន", value="", key="new_quantity")
-
-        subject = st.text_area(
-            "កម្មវត្ថុ / ខ្លឹមសារលិខិត",
-            height=105,
-            placeholder="សរសេរកម្មវត្ថុ ឬខ្លឹមសារសង្ខេបនៃលិខិត...",
-            key="new_subject",
-        )
-
-        c3, c4 = st.columns(2)
-        with c3:
-            counterparty = st.text_input(cp_label, placeholder=cp_placeholder, key="new_counterparty")
-        with c4:
-            responsible = st.text_input("អ្នកទទួលបន្ទុក / អ្នកកត់ត្រា", placeholder="ឈ្មោះមន្ត្រីទទួលបន្ទុក", key="new_responsible")
-
-        submit = st.button("ស្នើលេខ", type="primary", use_container_width=True, key="new_submit_btn")
-
-        if submit:
-            missing = [
-                n
-                for n, v in [
-                    ("ប្រភេទឯកសារ", category),
-                    ("កម្មវត្ថុ", subject),
-                    (cp_label, counterparty),
-                    ("អ្នកទទួលបន្ទុក", responsible),
-                ]
-                if not v.strip()
-            ]
-            if missing:
-                st.error("សូមបំពេញ៖ " + " ។ ".join(missing))
-            else:
-                today_str = date.today().isoformat()
-                api_doc_type = "OUTGOING" if is_outgoing else "INCOMING"
-                res = api(
-                    "reserveDraft",
-                    username=st.session_state.user,
-                    date=today_str,
-                    docDate=today_str,
-                    doc_type=api_doc_type,
-                    docType=api_doc_type,
-                    category=category.strip(),
-                    quantity=quantity.strip(),
-                    subject=subject.strip(),
-                    counterparty=counterparty.strip(),
-                    responsible=responsible.strip(),
-                )
-                raw_draft = res.get("draft") or res.get("data") or {}
-                st.session_state.draft = normalize_draft(raw_draft)
-                st.rerun()
-
-
-def _render_records_table(rows):
-    if not rows:
-        st.info("មិនមានទិន្នន័យលិខិតក្នុងប្រភេទនេះទេ។")
-        return
-
-    formatted_rows = []
-    for r in rows:
-        formatted_rows.append(
-            {
-                "Sheet": r.get("sheetName") or ("Outgoing" if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "OUTGOING" else "Incoming"),
-                "ប្រភេទលិខិត": to_khmer_doc_type(r.get("docType") or r.get("doc_type")),
-                "លេខលិខិត": r.get("docNumber") or r.get("document_no") or "",
-                "កាលបរិច្ឆេទ": r.get("docDate") or r.get("date") or "",
-                "កម្មវត្ថុ": r.get("subject") or "",
-                "អង្គភាពពាក់ព័ន្ធ": r.get("senderOrReceiver") or r.get("counterparty") or "",
-                "កំណត់សម្គាល់": r.get("notes") or "",
-                "អ្នកបញ្ចូល": r.get("createdBy") or r.get("created_by") or "",
-                "ស្ថានភាព": r.get("status") or "",
-            }
-        )
-    st.dataframe(formatted_rows, use_container_width=True, hide_index=True)
-
-
-def admin_page():
-    st.markdown('<div class="doc-title">ផ្ទាំងគ្រប់គ្រង Admin</div>', unsafe_allow_html=True)
-    t1, t2, t3 = st.tabs(["ការកំណត់លេខ", "បញ្ជីលិខិតផ្លូវការ (ចេញ / ចូល)", "សំណើកែតម្រូវ"])
-
-    with t1:
-        s_res = api("getSettings")
-        s = s_res.get("settings") or s_res.get("data") or {}
-        with st.container(border=True):
-            with st.form("settings"):
-                prefix = st.text_input(
-                    "អក្សរកាត់ / Prefix (ORG_SUFFIX)",
-                    s.get("ORG_SUFFIX") or s.get("prefix") or "ក.ខ.គ./វ.ទ",
-                )
-                year = st.text_input(
-                    "ឆ្នាំខ្លី (CURRENT_YEAR)",
-                    str(s.get("CURRENT_YEAR") or s.get("year_short") or "២៧"),
-                )
-                c1, c2 = st.columns(2)
-                with c1:
-                    out_val = s.get("OUTGOING_COUNTER") or s.get("out_next") or "0"
-                    out = st.number_input("លេខរៀងបច្ចុប្បន្ន — លិខិតចេញ (OUTGOING_COUNTER)", min_value=0, value=int(float(out_val)))
-                with c2:
-                    in_val = s.get("INCOMING_COUNTER") or s.get("in_next") or "0"
-                    inc = st.number_input("លេខរៀងបច្ចុប្បន្ន — លិខិតចូល (INCOMING_COUNTER)", min_value=0, value=int(float(in_val)))
-
-                save = st.form_submit_button("រក្សាទុកការកំណត់", type="primary")
-            if save:
-                api(
-                    "saveSettings",
-                    username=st.session_state.user,
-                    ORG_SUFFIX=prefix.strip(),
-                    CURRENT_YEAR=str(year).strip(),
-                    OUTGOING_COUNTER=int(out),
-                    INCOMING_COUNTER=int(inc),
-                    prefix=prefix.strip(),
-                    year_short=str(year).strip(),
-                    out_next=int(out),
-                    in_next=int(inc),
-                )
-                st.success("បានរក្សាទុកការកំណត់លេខចេញ-ចូលរួចរាល់។")
-
-    with t2:
-        keyword = st.text_input("ស្វែងរកតាមលេខលិខិត កម្មវត្ថុ ឬអង្គភាព", placeholder="វាយពាក្យគន្លឹះដើម្បីស្វែងរក...")
-        rec_res = api("listRecords", keyword=keyword.strip())
-        records = rec_res.get("records") or rec_res.get("data") or []
-
-        outgoing_rows = [r for r in records if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "OUTGOING"]
-        incoming_rows = [r for r in records if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "INCOMING"]
-
-        m1, m2, m3 = st.columns(3)
-        m1.metric("លិខិតចេញ (Outgoing)", len(outgoing_rows))
-        m2.metric("លិខិតចូល (Incoming)", len(incoming_rows))
-        m3.metric("សរុបទាំងអស់", len(records))
-
-        st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
-        sub_out, sub_in, sub_all = st.tabs(
-            [
-                f"📤 លិខិតចេញ ({len(outgoing_rows)})",
-                f"📥 លិខិតចូល ({len(incoming_rows)})",
-                f"📋 បញ្ជីរួម ({len(records)})",
-            ]
-        )
-        with sub_out:
-            _render_records_table(outgoing_rows)
-        with sub_in:
-            _render_records_table(incoming_rows)
-        with sub_all:
-            _render_records_table(records)
-
-    with t3:
-        corr_res = api("listCorrections")
-        items = corr_res.get("corrections") or corr_res.get("data") or []
-        pending = [x for x in items if str(x.get("status", "")).lower() == "pending"]
-        if not pending:
-            st.info("មិនមានសំណើកំពុងរង់ចាំ។")
-        for x in pending:
-            cid = str(x.get("correction_id") or x.get("requestId") or "")
-            with st.expander(f'{x.get("document_no") or x.get("docNumber") or "—"} — {x.get("requested_by") or x.get("requestedBy") or "—"}'):
-                st.write("ចំណុចត្រូវកែ៖", x.get("field") or "—")
-                st.write("តម្លៃថ្មី៖", x.get("requested_value") or x.get("proposedChanges") or "—")
-                st.write("មូលហេតុ៖", x.get("reason") or "—")
-                with st.form("corr_" + cid):
-                    replacement = st.text_input("តម្លៃដែល Admin អនុម័ត", x.get("requested_value") or x.get("proposedChanges") or "")
-                    decision = st.radio("លទ្ធផល", ["Approved", "Rejected"], horizontal=True)
-                    if st.form_submit_button("ដោះស្រាយ", type="primary"):
-                        api(
-                            "resolveCorrection",
-                            correction_id=cid,
-                            username=st.session_state.user,
-                            decision=decision,
-                            replacement=replacement,
-                        )
-                        st.rerun()
-
-
-if "user" not in st.session_state:
-    login()
-else:
-    with st.sidebar:
-        st.markdown("## 📘 ប្រព័ន្ធលិខិត")
-        st.markdown("<div style='height: 4px;'></div>", unsafe_allow_html=True)
-        st.write("អ្នកប្រើ៖ " + st.session_state.user)
-        st.write("តួនាទី៖ " + ("Admin" if st.session_state.role == "admin" else "Staff"))
-        st.divider()
-        if st.button("ចាកចេញ", use_container_width=True):
-            for k in ["user", "role", "draft", "editing", "last_confirmed"]:
-                st.session_state.pop(k, None)
-            st.rerun()
-    admin_page() if st.session_state.role == "admin" else staff_page()
+                res = api("
