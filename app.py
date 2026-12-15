@@ -802,7 +802,7 @@ def staff_page():
 
     with st.container(border=True):
         doc_type = st.radio(
-            "ប្រភេទលិខិត (បំបែកលេខ និង Sheet ដាច់ពីគ្នា)",
+            "ជ្រើសរើសប្រភេទលិខិត",
             ["លិខិតចេញ", "លិខិតចូល"],
             horizontal=True,
             key="new_doc_type",
