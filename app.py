@@ -1,4 +1,5 @@
 from datetime import date, datetime
+import io
 import requests
 import streamlit as st
 
@@ -346,6 +347,100 @@ input, textarea, select {
     word-break: break-word;
 }
 
+/* Printable Report Box */
+.print-report-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin: 10px 0 14px 0;
+    box-shadow: 0 2px 8px rgba(15, 53, 89, 0.06);
+}
+.print-report-header h3 {
+    margin: 0 0 4px 0;
+    color: var(--navy-dark);
+    font-size: 18px;
+    font-weight: 700;
+}
+.print-meta {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+}
+.print-summary-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    background: var(--soft-blue-bg);
+    border: 1px solid var(--soft-blue-border);
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+.print-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.print-table th,
+.print-table td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: top;
+}
+.print-table th {
+    background: #f1f5f9;
+    font-weight: 700;
+    color: var(--navy-dark);
+}
+.print-actions {
+    margin-top: 12px;
+    display: flex;
+    justify-content: flex-end;
+}
+.btn-trigger-print {
+    background-color: var(--navy-main);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.btn-trigger-print:hover {
+    background-color: var(--navy-dark);
+}
+
+@media print {
+    [data-testid="stSidebar"],
+    [data-testid="stHeader"],
+    [data-testid="stToolbar"],
+    .doc-title,
+    [data-testid="stTabs"],
+    [data-testid="stTextInput"],
+    [data-testid="stMetric"],
+    [data-testid="stDownloadButton"],
+    .no-print {
+        display: none !important;
+    }
+    [data-testid="stAppViewContainer"],
+    .main,
+    .block-container {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+    }
+    .print-report-box {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+}
+
 @media (max-width: 768px) {
     .rec-grid {
         grid-template-columns: 1fr;
@@ -375,7 +470,8 @@ input, textarea, select {
     margin-bottom: 0.25rem !important;
 }
 .stButton > button,
-.stFormSubmitButton > button {
+.stFormSubmitButton > button,
+.stDownloadButton > button {
     font-family: var(--font-khmer) !important;
     border-radius: 8px !important;
     padding: 0.52rem 1rem !important;
@@ -489,6 +585,159 @@ def show_record(r):
             f'<div class="{cls}"><div class="rec-label">{label}</div><div class="rec-val">{val}</div></div>'
         )
     st.markdown(f'<div class="rec-grid">{"".join(items_html)}</div>', unsafe_allow_html=True)
+
+
+def build_excel_bytes(records):
+    import openpyxl
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "បញ្ជីលិខិតចេញ-ចូល"
+
+    headers = [
+        "ល.រ",
+        "Sheet",
+        "ប្រភេទលិខិត",
+        "លេខលិខិត",
+        "កាលបរិច្ឆេទ",
+        "កម្មវត្ថុ",
+        "អង្គភាពពាក់ព័ន្ធ",
+        "អ្នកបញ្ចូល",
+        "ស្ថានភាព",
+    ]
+    ws.append(headers)
+
+    for idx, r in enumerate(records, start=1):
+        raw_date = r.get("docDate") or r.get("date") or ""
+        ws.append([
+            idx,
+            r.get("sheetName") or ("Outgoing" if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "OUTGOING" else "Incoming"),
+            to_khmer_doc_type(r.get("docType") or r.get("doc_type")) or "—",
+            r.get("docNumber") or r.get("document_no") or "—",
+            format_date_display(raw_date),
+            str(r.get("subject") or "—"),
+            str(r.get("senderOrReceiver") or r.get("counterparty") or "—"),
+            str(r.get("createdBy") or r.get("created_by") or "—"),
+            str(r.get("status") or "—"),
+        ])
+
+    buf = io.BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+    return buf.getvalue()
+
+
+def build_word_bytes(records, outgoing_count, incoming_count, keyword=""):
+    from docx import Document
+
+    doc = Document()
+    doc.add_heading("របាយការណ៍បញ្ជីលិខិតចេញ-ចូល", level=1)
+
+    summary_text = (
+        f"កាលបរិច្ឆេទរបាយការណ៍៖ {format_date_display(date.today())} | "
+        f"លិខិតចេញ៖ {to_khmer_digits(outgoing_count)} | "
+        f"លិខិតចូល៖ {to_khmer_digits(incoming_count)} | "
+        f"សរុបទាំងអស់៖ {to_khmer_digits(len(records))}"
+    )
+    if keyword:
+        summary_text += f" | ពាក្យស្វែងរក៖ {keyword}"
+    doc.add_paragraph(summary_text)
+
+    headers = ["ល.រ", "ប្រភេទ", "លេខលិខិត", "កាលបរិច្ឆេទ", "កម្មវត្ថុ", "អង្គភាពពាក់ព័ន្ធ", "ស្ថានភាព"]
+    table = doc.add_table(rows=1, cols=len(headers))
+    table.style = "Table Grid"
+
+    for i, h in enumerate(headers):
+        table.rows[0].cells[i].text = h
+
+    for idx, r in enumerate(records, start=1):
+        row_cells = table.add_row().cells
+        row_cells[0].text = to_khmer_digits(idx)
+        row_cells[1].text = to_khmer_doc_type(r.get("docType") or r.get("doc_type")) or "—"
+        row_cells[2].text = str(r.get("docNumber") or r.get("document_no") or "—")
+        row_cells[3].text = format_date_display(r.get("docDate") or r.get("date") or "")
+        row_cells[4].text = str(r.get("subject") or "—")
+        row_cells[5].text = str(r.get("senderOrReceiver") or r.get("counterparty") or "—")
+        row_cells[6].text = str(r.get("status") or "—")
+
+    buf = io.BytesIO()
+    doc.save(buf)
+    buf.seek(0)
+    return buf.getvalue()
+
+
+def _render_printable_report(records, outgoing_rows, incoming_rows, keyword=""):
+    today_disp = format_date_display(date.today())
+    filter_note = f"ពាក្យស្វែងរក៖ «{keyword}»" if keyword else "បញ្ជីទាំងអស់ (មិនមាន Filter)"
+
+    table_rows_html = []
+    for idx, r in enumerate(records, start=1):
+        raw_date = r.get("docDate") or r.get("date") or ""
+        doc_no = r.get("docNumber") or r.get("document_no") or "—"
+        doc_t = to_khmer_doc_type(r.get("docType") or r.get("doc_type")) or "—"
+        d_str = format_date_display(raw_date)
+        subj = str(r.get("subject") or "—")
+        cp = str(r.get("senderOrReceiver") or r.get("counterparty") or "—")
+        by = str(r.get("createdBy") or r.get("created_by") or "—")
+        status = str(r.get("status") or "—")
+
+        table_rows_html.append(
+            f"""<tr>
+                <td>{to_khmer_digits(idx)}</td>
+                <td>{doc_t}</td>
+                <td>{doc_no}</td>
+                <td>{d_str}</td>
+                <td>{subj}</td>
+                <td>{cp}</td>
+                <td>{by}</td>
+                <td>{status}</td>
+            </tr>"""
+        )
+
+    rows_joined = "".join(table_rows_html) if table_rows_html else (
+        '<tr><td colspan="8" style="text-align:center;">មិនមានទិន្នន័យសម្រាប់បោះពុម្ព</td></tr>'
+    )
+
+    st.markdown(
+        f"""
+        <div class="print-report-box" id="printable-report">
+            <div class="print-report-header">
+                <h3>របាយការណ៍បញ្ជីលិខិតចេញ-ចូល</h3>
+                <div class="print-meta">
+                    កាលបរិច្ឆេទរបាយការណ៍៖ {today_disp} · {filter_note}
+                </div>
+            </div>
+            <div class="print-summary-grid">
+                <div><strong>លិខិតចេញ៖</strong> {to_khmer_digits(len(outgoing_rows))}</div>
+                <div><strong>លិខិតចូល៖</strong> {to_khmer_digits(len(incoming_rows))}</div>
+                <div><strong>សរុបទាំងអស់៖</strong> {to_khmer_digits(len(records))}</div>
+            </div>
+            <table class="print-table">
+                <thead>
+                    <tr>
+                        <th>ល.រ</th>
+                        <th>ប្រភេទ</th>
+                        <th>លេខលិខិត</th>
+                        <th>កាលបរិច្ឆេទ</th>
+                        <th>កម្មវត្ថុ</th>
+                        <th>អង្គភាពពាក់ព័ន្ធ</th>
+                        <th>អ្នកបញ្ចូល</th>
+                        <th>ស្ថានភាព</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {rows_joined}
+                </tbody>
+            </table>
+            <div class="print-actions no-print">
+                <button type="button" onclick="window.print()" class="btn-trigger-print">
+                    🖨️ បោះពុម្ព / រក្សាទុកជា PDF
+                </button>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def login():
@@ -742,7 +991,10 @@ def admin_page():
                 st.success("បានរក្សាទុកការកំណត់លេខចេញ-ចូលរួចរាល់។")
 
     with t2:
-        keyword = st.text_input("ស្វែងរកតាមលេខលិខិត កម្មវត្ថុ ឬអង្គភាព", placeholder="វាយពាក្យគន្លឹះដើម្បីស្វែងរក...")
+        keyword = st.text_input(
+            "ស្វែងរកតាមលេខលិខិត កម្មវត្ថុ ឬអង្គភាព",
+            placeholder="វាយពាក្យគន្លឹះដើម្បីស្វែងរក...",
+        )
         rec_res = api("listRecords", keyword=keyword.strip())
         records = rec_res.get("records") or rec_res.get("data") or []
 
@@ -753,6 +1005,48 @@ def admin_page():
         m1.metric("លិខិតចេញ (Outgoing)", len(outgoing_rows))
         m2.metric("លិខិតចូល (Incoming)", len(incoming_rows))
         m3.metric("សរុបទាំងអស់", len(records))
+
+        _, _, exp_col = st.columns([1, 1, 1.45])
+        with exp_col:
+            b_pdf, b_word, b_excel = st.columns(3)
+            with b_pdf:
+                if st.button("📄 PDF", use_container_width=True, key="btn_export_pdf"):
+                    st.session_state.show_print_report = not st.session_state.get("show_print_report", False)
+                    st.rerun()
+            with b_word:
+                try:
+                    word_data = build_word_bytes(records, len(outgoing_rows), len(incoming_rows), keyword.strip())
+                    st.download_button(
+                        label="📝 Word",
+                        data=word_data,
+                        file_name=f"document_report_{date.today().isoformat()}.docx",
+                        mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        use_container_width=True,
+                        key="btn_export_word",
+                    )
+                except ModuleNotFoundError:
+                    st.caption("ខ្វះ python-docx")
+            with b_excel:
+                try:
+                    excel_data = build_excel_bytes(records)
+                    st.download_button(
+                        label="📊 Excel",
+                        data=excel_data,
+                        file_name=f"document_report_{date.today().isoformat()}.xlsx",
+                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        use_container_width=True,
+                        key="btn_export_excel",
+                    )
+                except ModuleNotFoundError:
+                    st.caption("ខ្វះ openpyxl")
+
+        if st.session_state.get("show_print_report"):
+            _render_printable_report(
+                records=records,
+                outgoing_rows=outgoing_rows,
+                incoming_rows=incoming_rows,
+                keyword=keyword.strip(),
+            )
 
         st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
         sub_out, sub_in, sub_all = st.tabs(
@@ -805,7 +1099,7 @@ else:
         st.write("តួនាទី៖ " + ("Admin" if st.session_state.role == "admin" else "Staff"))
         st.divider()
         if st.button("ចាកចេញ", use_container_width=True):
-            for k in ["user", "role", "draft", "editing", "last_confirmed"]:
+            for k in ["user", "role", "draft", "editing", "last_confirmed", "show_print_report"]:
                 st.session_state.pop(k, None)
             st.rerun()
     admin_page() if st.session_state.role == "admin" else staff_page()
