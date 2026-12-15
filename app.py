@@ -965,8 +965,8 @@ def admin_page():
         with st.container(border=True):
             with st.form("settings"):
                 prefix = st.text_input(
-                    "អក្សរកាត់ / Prefix (ORG_SUFFIX)",
-                    s.get("ORG_SUFFIX") or s.get("prefix") or "ក.ខ.គ./វ.ទ",
+                    "អក្សរកាត់សម្រាប់តែលិខិតចេញ (ORG_SUFFIX)",
+                    s.get("ORG_SUFFIX") or s.get("prefix") or "ក.រ.គ./២៦",
                 )
                 year = st.text_input(
                     "ឆ្នាំខ្លី (CURRENT_YEAR)",
@@ -978,7 +978,7 @@ def admin_page():
                     out = st.number_input("លេខរៀងបច្ចុប្បន្ន — លិខិតចេញ (OUTGOING_COUNTER)", min_value=0, value=int(float(out_val)))
                 with c2:
                     in_val = s.get("INCOMING_COUNTER") or s.get("in_next") or "0"
-                    inc = st.number_input("លេខរៀងបច្ចុប្បន្ន — លិខិតចូល (INCOMING_COUNTER)", min_value=0, value=int(float(in_val)))
+                    inc = st.number_input("លេខរៀងបច្ចុប្បន្ន — លិខិតចូលប្រចាំឆ្នាំ (INCOMING_COUNTER)", min_value=0, value=int(float(in_val)))
 
                 save = st.form_submit_button("រក្សាទុកការកំណត់", type="primary")
             if save:
