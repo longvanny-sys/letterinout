@@ -348,32 +348,28 @@ input, textarea, select {
     word-break: break-word;
 }
 
-/* Export Buttons: កុំឱ្យកាត់អក្សរជា ... លើអេក្រង់តូច */
-.export-btn-row [data-testid="stHorizontalBlock"] {
-    flex-wrap: wrap !important;
-    gap: 8px !important;
+/* Compact Save (💾) Droplist Button */
+.compact-save-popover [data-testid="stPopover"] > button {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    background-color: #eef5fc !important;
+    border: 1px solid #c5dcf5 !important;
+    color: #0f3559 !important;
+    font-size: 18px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 2px 6px rgba(15, 53, 89, 0.08) !important;
 }
-.export-btn-row [data-testid="column"] {
-    flex: 1 1 auto !important;
-    min-width: 96px !important;
+.compact-save-popover [data-testid="stPopover"] > button:hover {
+    background-color: #dcebfa !important;
+    border-color: #9ec5ec !important;
 }
-.export-btn-row .stButton > button,
-.export-btn-row .stDownloadButton > button {
-    white-space: nowrap !important;
-    overflow: visible !important;
-    text-overflow: clip !important;
-    min-width: max-content !important;
-    width: 100% !important;
-    padding-left: 12px !important;
-    padding-right: 12px !important;
-}
-.export-btn-row .stButton > button p,
-.export-btn-row .stDownloadButton > button p,
-.export-btn-row .stButton > button span,
-.export-btn-row .stDownloadButton > button span {
-    white-space: nowrap !important;
-    overflow: visible !important;
-    text-overflow: clip !important;
+.compact-save-popover [data-testid="stPopover"] > button [data-testid="stIconMaterial"] {
+    display: none !important;
 }
 
 @media (max-width: 768px) {
@@ -664,7 +660,6 @@ def trigger_popup_pdf_report(records, outgoing_count, incoming_count, keyword=""
 </body>
 </html>"""
 
-    # បង្កើត HTML blob ហើយបើកក្នុង window/tab ថ្មីដាច់ដោយឡែក មិនបង្ហាញក្នុងផ្ទាំង app
     escaped_html = (
         html_doc.replace("\\", "\\\\")
         .replace("`", "\\`")
@@ -947,20 +942,17 @@ def admin_page():
         outgoing_rows = [r for r in records if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "OUTGOING"]
         incoming_rows = [r for r in records if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "INCOMING"]
 
-        m1, m2, m3 = st.columns(3)
+        m1, m2, m3, m_save = st.columns([1.2, 1.2, 1.2, 0.45])
         m1.metric("លិខិតចេញ (Outgoing)", len(outgoing_rows))
         m2.metric("លិខិតចូល (Incoming)", len(incoming_rows))
         m3.metric("សរុបទាំងអស់", len(records))
-
-        st.markdown('<div class="export-btn-row">', unsafe_allow_html=True)
-        _, exp_wrap = st.columns([1.1, 1.9])
-        with exp_wrap:
-            b_pdf, b_word, b_excel = st.columns(3)
-            with b_pdf:
-                if st.button("📄 PDF", use_container_width=True, key="btn_export_pdf"):
+        with m_save:
+            st.markdown('<div class="compact-save-popover" style="padding-top: 10px;">', unsafe_allow_html=True)
+            with st.popover("💾", help="រក្សាទុក / នាំចេញរបាយការណ៍"):
+                if st.button("📄 PDF", use_container_width=True, key="pop_export_pdf"):
                     st.session_state.trigger_pdf_once = True
                     st.rerun()
-            with b_word:
+
                 try:
                     word_data = build_word_bytes(records, len(outgoing_rows), len(incoming_rows), keyword.strip())
                     st.download_button(
@@ -969,11 +961,11 @@ def admin_page():
                         file_name=f"document_report_{date.today().isoformat()}.docx",
                         mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                         use_container_width=True,
-                        key="btn_export_word",
+                        key="pop_export_word",
                     )
                 except ModuleNotFoundError:
                     st.caption("ខ្វះ python-docx")
-            with b_excel:
+
                 try:
                     excel_data = build_excel_bytes(records)
                     st.download_button(
@@ -982,11 +974,11 @@ def admin_page():
                         file_name=f"document_report_{date.today().isoformat()}.xlsx",
                         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                         use_container_width=True,
-                        key="btn_export_excel",
+                        key="pop_export_excel",
                     )
                 except ModuleNotFoundError:
                     st.caption("ខ្វះ openpyxl")
-        st.markdown("</div>", unsafe_allow_html=True)
+            st.markdown("</div>", unsafe_allow_html=True)
 
         if st.session_state.pop("trigger_pdf_once", False):
             trigger_popup_pdf_report(
@@ -1007,47 +999,4 @@ def admin_page():
         with sub_out:
             _render_records_table(outgoing_rows)
         with sub_in:
-            _render_records_table(incoming_rows)
-        with sub_all:
-            _render_records_table(records)
-
-    with t3:
-        corr_res = api("listCorrections")
-        items = corr_res.get("corrections") or corr_res.get("data") or []
-        pending = [x for x in items if str(x.get("status", "")).lower() == "pending"]
-        if not pending:
-            st.info("មិនមានសំណើកំពុងរង់ចាំ។")
-        for x in pending:
-            cid = str(x.get("correction_id") or x.get("requestId") or "")
-            with st.expander(f'{x.get("document_no") or x.get("docNumber") or "—"} — {x.get("requested_by") or x.get("requestedBy") or "—"}'):
-                st.write("ចំណុចត្រូវកែ៖", x.get("field") or "—")
-                st.write("តម្លៃថ្មី៖", x.get("requested_value") or x.get("proposedChanges") or "—")
-                st.write("មូលហេតុ៖", x.get("reason") or "—")
-                with st.form("corr_" + cid):
-                    replacement = st.text_input("តម្លៃដែល Admin អនុម័ត", x.get("requested_value") or x.get("proposedChanges") or "")
-                    decision = st.radio("លទ្ធផល", ["Approved", "Rejected"], horizontal=True)
-                    if st.form_submit_button("ដោះស្រាយ", type="primary"):
-                        api(
-                            "resolveCorrection",
-                            correction_id=cid,
-                            username=st.session_state.user,
-                            decision=decision,
-                            replacement=replacement,
-                        )
-                        st.rerun()
-
-
-if "user" not in st.session_state:
-    login()
-else:
-    with st.sidebar:
-        st.markdown("## 📘 ប្រព័ន្ធលិខិត")
-        st.markdown("<div style='height: 4px;'></div>", unsafe_allow_html=True)
-        st.write("អ្នកប្រើ៖ " + st.session_state.user)
-        st.write("តួនាទី៖ " + ("Admin" if st.session_state.role == "admin" else "Staff"))
-        st.divider()
-        if st.button("ចាកចេញ", use_container_width=True):
-            for k in ["user", "role", "draft", "editing", "last_confirmed", "trigger_pdf_once"]:
-                st.session_state.pop(k, None)
-            st.rerun()
-    admin_page() if st.session_state.role == "admin" else staff_page()
+            _render_records_table(incoming_rows
