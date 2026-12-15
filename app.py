@@ -157,9 +157,9 @@ input, textarea, select {
 [data-testid="stSidebarCollapsedControl"] button,
 [data-testid="collapsedControl"] button {
     position: relative !important;
-    width: 40px !important;
-    height: 40px !important;
-    min-width: 40px !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
     border-radius: 8px !important;
     background-color: #eef5fc !important;
     border: 1px solid #c5dcf5 !important;
@@ -180,7 +180,7 @@ input, textarea, select {
 [data-testid="collapsedControl"] button::after {
     content: "☰" !important;
     font-family: var(--font-khmer), sans-serif !important;
-    font-size: 20px !important;
+    font-size: 19px !important;
     font-weight: 700 !important;
     line-height: 1 !important;
     color: #0f3559 !important;
@@ -197,11 +197,17 @@ input, textarea, select {
     opacity: 1 !important;
 }
 
+/* បង្រួម padding លើ-ក្រោមឱ្យជិត និងកាត់បន្ថយការ scroll */
 .block-container,
 [data-testid="stAppViewContainer"] .main .block-container {
-    padding-top: 2.6rem !important;
-    padding-bottom: 2.25rem !important;
-    max-width: 1140px !important;
+    padding-top: 1.15rem !important;
+    padding-bottom: 1.1rem !important;
+    max-width: 1120px !important;
+}
+
+[data-testid="stVerticalBlockBorderWrapper"] > div {
+    padding-top: 0.7rem !important;
+    padding-bottom: 0.7rem !important;
 }
 
 /* Sidebar styling */
@@ -210,9 +216,10 @@ input, textarea, select {
     border-right: 1px solid rgba(255, 255, 255, 0.08);
 }
 [data-testid="stSidebar"] .block-container {
-    padding-top: 1.5rem !important;
-    padding-left: 1.15rem !important;
-    padding-right: 1.15rem !important;
+    padding-top: 1.1rem !important;
+    padding-bottom: 1rem !important;
+    padding-left: 1.05rem !important;
+    padding-right: 1.05rem !important;
 }
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] *,
@@ -220,7 +227,7 @@ input, textarea, select {
 [data-testid="stSidebar"] [data-testid="stHeading"] * {
     color: #ffffff !important;
     font-family: var(--font-khmer) !important;
-    line-height: 1.75 !important;
+    line-height: 1.65 !important;
     letter-spacing: 0px !important;
     text-shadow: none !important;
 }
@@ -229,7 +236,7 @@ input, textarea, select {
 }
 [data-testid="stSidebar"] hr {
     border-color: rgba(255, 255, 255, 0.16) !important;
-    margin: 0.9rem 0 !important;
+    margin: 0.65rem 0 !important;
 }
 
 /* Logout button inside sidebar */
@@ -256,56 +263,56 @@ input, textarea, select {
 .doc-title {
     background: linear-gradient(95deg, var(--navy-dark) 0%, var(--navy-main) 55%, var(--navy-light) 100%);
     color: #ffffff !important;
-    padding: 18px 24px;
-    border-radius: 12px;
-    font-size: 20px;
+    padding: 13px 20px;
+    border-radius: 10px;
+    font-size: 19px;
     font-weight: 600;
-    line-height: 1.8 !important;
-    margin-top: 4px;
-    margin-bottom: 1.25rem;
-    box-shadow: 0 4px 12px rgba(15, 53, 89, 0.16);
+    line-height: 1.65 !important;
+    margin-top: 0px;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 3px 10px rgba(15, 53, 89, 0.14);
 }
 
 /* Draft Number Highlight Box */
 .number-box {
     background: linear-gradient(180deg, #f4f9ff 0%, var(--soft-blue-bg) 100%);
     border: 1px solid var(--soft-blue-border);
-    padding: 18px 20px;
-    border-radius: 12px;
+    padding: 12px 16px;
+    border-radius: 10px;
     text-align: center;
-    margin-top: 0.35rem;
-    margin-bottom: 1.1rem;
+    margin-top: 0.2rem;
+    margin-bottom: 0.7rem;
     color: var(--navy-dark);
-    box-shadow: 0 2px 6px rgba(18, 63, 107, 0.06);
+    box-shadow: 0 2px 5px rgba(18, 63, 107, 0.05);
 }
 .number-box .num-caption {
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 600;
     color: var(--text-muted);
-    line-height: 1.7 !important;
+    line-height: 1.55 !important;
 }
 .number-box h2 {
     color: var(--navy-light) !important;
-    margin: 6px 0 !important;
-    font-size: 25px !important;
+    margin: 3px 0 !important;
+    font-size: 23px !important;
     font-weight: 700 !important;
-    line-height: 1.65 !important;
+    line-height: 1.5 !important;
 }
 .number-box .num-meta {
-    font-size: 14px;
+    font-size: 13.5px;
     color: var(--navy-main);
-    line-height: 1.7 !important;
-    margin-top: 2px;
+    line-height: 1.55 !important;
+    margin-top: 1px;
 }
 
 /* Badges for Outgoing vs Incoming */
 .doc-badge {
     display: inline-block;
-    padding: 3px 10px;
+    padding: 2px 9px;
     border-radius: 999px;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
-    line-height: 1.55 !important;
+    line-height: 1.45 !important;
 }
 .badge-out {
     background-color: #dbeafe;
@@ -322,43 +329,43 @@ input, textarea, select {
 .rec-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 24px;
-    padding: 4px 2px;
+    gap: 6px 20px;
+    padding: 2px 2px;
 }
 .rec-item {
-    padding: 8px 0 10px 0;
+    padding: 4px 0 6px 0;
     border-bottom: 1px dashed var(--border-subtle);
 }
 .rec-item.full {
     grid-column: 1 / -1;
     border-bottom: none;
-    padding-bottom: 4px;
+    padding-bottom: 2px;
 }
 .rec-label {
-    font-size: 13px;
+    font-size: 12.5px;
     color: var(--text-muted);
     font-weight: 600;
-    line-height: 1.65 !important;
+    line-height: 1.5 !important;
 }
 .rec-val {
-    font-size: 15px;
+    font-size: 14.5px;
     color: var(--text-main);
-    line-height: 1.75 !important;
-    margin-top: 4px;
+    line-height: 1.6 !important;
+    margin-top: 2px;
     word-break: break-word;
 }
 
 /* Compact Save (💾) Droplist Button */
 .compact-save-popover [data-testid="stPopover"] > button {
-    width: 42px !important;
-    height: 42px !important;
-    min-width: 42px !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
     padding: 0 !important;
     border-radius: 10px !important;
     background-color: #eef5fc !important;
     border: 1px solid #c5dcf5 !important;
     color: #0f3559 !important;
-    font-size: 18px !important;
+    font-size: 17px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -375,46 +382,46 @@ input, textarea, select {
 @media (max-width: 768px) {
     .rec-grid {
         grid-template-columns: 1fr;
-        gap: 10px;
+        gap: 6px;
     }
     .doc-title {
-        font-size: 18px;
-        padding: 15px 18px;
+        font-size: 17px;
+        padding: 12px 16px;
     }
 }
 
 /* Spacing refinements across Streamlit blocks & inputs */
 [data-testid="stVerticalBlock"] > div {
-    gap: 0.55rem !important;
+    gap: 0.35rem !important;
 }
 [data-testid="stTextInput"],
 [data-testid="stTextArea"],
 [data-testid="stNumberInput"],
 [data-testid="stRadio"] {
-    margin-bottom: 0.65rem !important;
+    margin-bottom: 0.35rem !important;
 }
 [data-testid="stWidgetLabel"] p {
-    font-size: 14.5px !important;
+    font-size: 14px !important;
     font-weight: 600 !important;
     color: var(--text-main) !important;
-    line-height: 1.7 !important;
-    margin-bottom: 0.25rem !important;
+    line-height: 1.55 !important;
+    margin-bottom: 0.15rem !important;
 }
 .stButton > button,
 .stFormSubmitButton > button,
 .stDownloadButton > button {
     font-family: var(--font-khmer) !important;
     border-radius: 8px !important;
-    padding: 0.52rem 1rem !important;
+    padding: 0.42rem 0.9rem !important;
     font-weight: 600 !important;
-    line-height: 1.7 !important;
+    line-height: 1.55 !important;
 }
 [data-testid="stTabs"] [data-baseweb="tab-list"] {
-    gap: 8px;
-    margin-bottom: 0.75rem;
+    gap: 6px;
+    margin-bottom: 0.45rem;
 }
 [data-testid="stTabs"] [data-baseweb="tab"] {
-    padding: 8px 16px !important;
+    padding: 6px 14px !important;
     border-radius: 8px 8px 0 0 !important;
     font-weight: 600 !important;
 }
@@ -486,21 +493,32 @@ def normalize_draft(raw):
     d["date"] = format_date_display(raw_date)
     d["doc_type"] = to_khmer_doc_type(d.get("doc_type") or d.get("docType") or "")
     d["counterparty"] = d.get("counterparty") or d.get("senderOrReceiver") or ""
+    d["notes"] = d.get("notes") or ""
     d["created_by"] = d.get("created_by") or d.get("requestedBy") or st.session_state.get("user", "")
     return d
 
 
 def show_record(r):
-    # រក្សាទុកតែព័ត៌មានសំខាន់ៗសម្រាប់ពិនិត្យ (ដក លេខលិខិត កាលបរិច្ឆេទ ប្រភេទលិខិត អ្នកបញ្ចូល និងប្រភេទឯកសារ ចេញ)
-    labels = [
-        ("ចំនួន", "quantity", False),
-        ("អង្គភាព / អ្នកផ្ញើ-អ្នកទទួល", "counterparty", False),
-        ("អ្នកទទួលបន្ទុក", "responsible", False),
-        ("កម្មវត្ថុ / ខ្លឹមសារ", "subject", True),
-    ]
+    is_outgoing = normalize_doc_code(r.get("doc_type") or r.get("docType")) == "OUTGOING"
+    cp_label = "អ្នកទទួល / អង្គភាពទទួល" if is_outgoing else "អ្នកផ្ញើ / អង្គភាពផ្ញើ"
+
+    if is_outgoing:
+        ordered_items = [
+            ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", r.get("subject", ""), True),
+            (cp_label, r.get("counterparty") or r.get("senderOrReceiver", ""), False),
+            ("អ្នកទទួលបន្ទុក / អ្នកកត់ត្រា", r.get("responsible", ""), False),
+            ("កំណត់សម្គាល់", r.get("notes", ""), True),
+        ]
+    else:
+        ordered_items = [
+            (cp_label, r.get("counterparty") or r.get("senderOrReceiver", ""), False),
+            ("អ្នកទទួលបន្ទុក / អ្នកកត់ត្រា", r.get("responsible", ""), False),
+            ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", r.get("subject", ""), True),
+            ("កំណត់សម្គាល់", r.get("notes", ""), True),
+        ]
+
     items_html = []
-    for label, key, is_full in labels:
-        raw_val = r.get(key, "")
+    for label, raw_val, is_full in ordered_items:
         val = str(raw_val or "—").strip() or "—"
         cls = "rec-item full" if is_full else "rec-item"
         items_html.append(
@@ -675,8 +693,7 @@ def trigger_popup_pdf_report(records, outgoing_count, incoming_count, keyword=""
 def login():
     st.markdown('<div class="doc-title">ប្រព័ន្ធកត់ត្រាលិខិតចេញ-ចូល</div>', unsafe_allow_html=True)
     st.caption("DOCUMENT REGISTER SYSTEM")
-    st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
-    _, mid, _ = st.columns([1, 1.25, 1])
+    _, mid, _ = st.columns([1, 1.2, 1])
     with mid:
         with st.container(border=True):
             st.subheader("ចូលប្រើប្រាស់ប្រព័ន្ធ")
@@ -709,15 +726,32 @@ def login():
                     st.error("ឈ្មោះអ្នកប្រើប្រាស់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។")
 
 
+def _render_edit_fields(d, is_outgoing):
+    cp_label = "អ្នកទទួល / អង្គភាពទទួល" if is_outgoing else "អ្នកផ្ញើ / អង្គភាពផ្ញើ"
+    if is_outgoing:
+        subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", d.get("subject", ""), height=80, key="edit_subject")
+        counterparty_edit = st.text_input(cp_label, d.get("counterparty", ""), key="edit_counterparty")
+        responsible_edit = st.text_input("អ្នកទទួលបន្ទុក / អ្នកកត់ត្រា", d.get("responsible", ""), key="edit_responsible")
+        notes_edit = st.text_input("កំណត់សម្គាល់", d.get("notes", ""), key="edit_notes")
+    else:
+        counterparty_edit = st.text_input(cp_label, d.get("counterparty", ""), key="edit_counterparty")
+        subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", d.get("subject", ""), height=80, key="edit_subject")
+        responsible_edit = st.text_input("អ្នកទទួលបន្ទុក / អ្នកកត់ត្រា", d.get("responsible", ""), key="edit_responsible")
+        notes_edit = st.text_input("កំណត់សម្គាល់", d.get("notes", ""), key="edit_notes")
+    return subject_edit, counterparty_edit, responsible_edit, notes_edit
+
+
 def staff_page():
     st.markdown('<div class="doc-title">ស្នើសុំលេខលិខិត</div>', unsafe_allow_html=True)
 
     if "draft" not in st.session_state:
         st.session_state.draft = None
 
+    # លំហូរពិនិត្យ / កែប្រែ / បញ្ជាក់ សម្រាប់លិខិតចេញ (Draft)
     if st.session_state.draft:
         d = normalize_draft(st.session_state.draft)
-        st.warning("លេខនេះជាលេខព្រាង មិនទាន់ផ្លូវការទេ។ សូមពិនិត្យ និងបញ្ជាក់ដើម្បីបញ្ចូលទៅ Sheet តាមប្រភេទលិខិត។")
+        is_out_draft = normalize_doc_code(d.get("doc_type")) == "OUTGOING"
+        st.warning("លេខនេះជាលេខព្រាង មិនទាន់ផ្លូវការទេ។ សូមពិនិត្យ និងបញ្ជាក់ដើម្បីបញ្ចូលទៅ Sheet ផ្លូវការ។")
         st.markdown(
             f"""<div class="number-box">
                 <div class="num-caption">លេខលិខិតព្រាង · {doc_badge_html(d["doc_type"])}</div>
@@ -726,11 +760,10 @@ def staff_page():
             </div>""",
             unsafe_allow_html=True,
         )
-        st.subheader("សូមពិនិត្យព័ត៌មានទាំងអស់")
         with st.container(border=True):
+            st.markdown("**សូមពិនិត្យព័ត៌មានទាំងអស់**")
             show_record(d)
 
-        st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
         a, b = st.columns(2)
         with a:
             if st.button("✓ រួចរាល់ — បញ្ជាក់ជាផ្លូវការ", type="primary", use_container_width=True):
@@ -741,16 +774,15 @@ def staff_page():
                 rec.setdefault("document_no", rec.get("docNumber") or d.get("document_no", ""))
                 rec.setdefault("date", format_date_display(rec.get("docDate") or d.get("date", "")))
                 rec.setdefault("doc_type", d.get("doc_type", ""))
-                rec.setdefault("quantity", d.get("quantity", ""))
                 rec.setdefault("subject", d.get("subject", ""))
                 rec.setdefault("counterparty", d.get("counterparty", ""))
                 rec.setdefault("responsible", d.get("responsible", ""))
+                rec.setdefault("notes", d.get("notes", ""))
                 rec.setdefault("created_by", d.get("created_by", st.session_state.user))
-                rec["target_sheet"] = rec.get("targetSheet") or (
-                    "Outgoing" if normalize_doc_code(d.get("doc_type")) == "OUTGOING" else "Incoming"
-                )
+                rec["target_sheet"] = rec.get("targetSheet") or ("Outgoing" if is_out_draft else "Incoming")
                 st.session_state.last_confirmed = rec
                 st.session_state.draft = None
+                st.session_state.editing = False
                 st.rerun()
         with b:
             if st.button("✎ កែប្រែ", use_container_width=True):
@@ -758,22 +790,18 @@ def staff_page():
                 st.rerun()
 
         if st.session_state.get("editing"):
-            st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
             with st.container(border=True):
                 st.markdown("**កែប្រែព័ត៌មានសេចក្តីព្រាង**")
-                quantity_edit = st.text_input("ចំនួន", d.get("quantity", ""), key="edit_quantity")
-                counterparty_edit = st.text_input("អង្គភាព / អ្នកផ្ញើ-អ្នកទទួល", d.get("counterparty", ""), key="edit_counterparty")
-                responsible_edit = st.text_input("អ្នកទទួលបន្ទុក", d.get("responsible", ""), key="edit_responsible")
-                subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារ", d.get("subject", ""), key="edit_subject")
+                subject_edit, counterparty_edit, responsible_edit, notes_edit = _render_edit_fields(d, is_out_draft)
                 if st.button("រក្សាទុកការកែប្រែ និងពិនិត្យម្ដងទៀត", type="primary", key="save_edit_btn"):
                     res = api(
                         "updateDraft",
                         draft_id=d["draft_id"],
                         username=st.session_state.user,
-                        quantity=quantity_edit,
                         subject=subject_edit,
                         counterparty=counterparty_edit,
                         responsible=responsible_edit,
+                        notes=notes_edit,
                     )
                     st.session_state.draft = normalize_draft(res.get("draft") or res.get("data") or {})
                     st.session_state.editing = False
@@ -783,10 +811,9 @@ def staff_page():
     if st.session_state.get("last_confirmed"):
         r = st.session_state.pop("last_confirmed")
         sheet_label = r.get("target_sheet") or ("Outgoing" if normalize_doc_code(r.get("doc_type")) == "OUTGOING" else "Incoming")
-        st.success(f"បានចេញលេខផ្លូវការ៖ {r['document_no']} (រក្សាទុកក្នុង Sheet: {sheet_label})")
+        st.success(f"បានចុះបញ្ជីលេខផ្លូវការ៖ {r['document_no']} (រក្សាទុកក្នុង Sheet: {sheet_label})")
         with st.container(border=True):
             show_record(r)
-        st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
 
     with st.container(border=True):
         doc_type = st.radio(
@@ -796,33 +823,57 @@ def staff_page():
             key="new_doc_type",
         )
         is_outgoing = doc_type == "លិខិតចេញ"
-        cp_label = "អ្នកទទួល / អង្គភាពទទួល" if is_outgoing else "អ្នកផ្ញើ / អង្គភាពផ្ញើ"
-        cp_placeholder = "ឧ. ក្រសួង / មន្ទីរ / អង្គភាពទទួល..." if is_outgoing else "ឧ. ក្រសួង / មន្ទីរ / អង្គភាពផ្ញើមក..."
 
-        c1, c2 = st.columns([2, 1])
+        if is_outgoing:
+            subject = st.text_area(
+                "កម្មវត្ថុ / ខ្លឹមសារលិខិត",
+                height=80,
+                placeholder="ឧ. លិខិតអញ្ជើញ..., សំណើ..., របាយការណ៍ស្តីពី...",
+                key="new_subject",
+            )
+            counterparty = st.text_input(
+                "អ្នកទទួល / អង្គភាពទទួល",
+                placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាពទទួល...",
+                key="new_counterparty",
+            )
+        else:
+            counterparty = st.text_input(
+                "អ្នកផ្ញើ / អង្គភាពផ្ញើ",
+                placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាពផ្ញើមក...",
+                key="new_counterparty",
+            )
+            subject = st.text_area(
+                "កម្មវត្ថុ / ខ្លឹមសារលិខិត",
+                height=80,
+                placeholder="ឧ. លិខិតអញ្ជើញ..., សំណើ..., របាយការណ៍ស្តីពី...",
+                key="new_subject",
+            )
+
+        c1, c2 = st.columns([1.3, 1])
         with c1:
-            counterparty = st.text_input(cp_label, placeholder=cp_placeholder, key="new_counterparty")
+            responsible = st.text_input(
+                "អ្នកទទួលបន្ទុក / អ្នកកត់ត្រា",
+                placeholder="ឈ្មោះមន្ត្រីទទួលបន្ទុក",
+                key="new_responsible",
+            )
         with c2:
-            quantity = st.text_input("ចំនួន", value="", key="new_quantity")
+            notes = st.text_input(
+                "កំណត់សម្គាល់",
+                placeholder="ឧ. ២ ច្បាប់ / ភ្ជាប់ឧបសម្ព័ន្ធ...",
+                key="new_notes",
+            )
 
-        responsible = st.text_input("អ្នកទទួលបន្ទុក / អ្នកកត់ត្រា", placeholder="ឈ្មោះមន្ត្រីទទួលបន្ទុក", key="new_responsible")
-
-        subject = st.text_area(
-            "កម្មវត្ថុ / ខ្លឹមសារលិខិត",
-            height=105,
-            placeholder="ឧ. លិខិតអញ្ជើញ..., សំណើ..., របាយការណ៍ស្តីពី...",
-            key="new_subject",
-        )
-
-        submit = st.button("ស្នើលេខ", type="primary", use_container_width=True, key="new_submit_btn")
+        btn_label = "ស្នើលេខព្រាង" if is_outgoing else "ចុះបញ្ជីលិខិតចូល"
+        submit = st.button(btn_label, type="primary", use_container_width=True, key="new_submit_btn")
 
         if submit:
+            cp_label = "អ្នកទទួល / អង្គភាពទទួល" if is_outgoing else "អ្នកផ្ញើ / អង្គភាពផ្ញើ"
             missing = [
                 n
                 for n, v in [
                     (cp_label, counterparty),
-                    ("អ្នកទទួលបន្ទុក", responsible),
-                    ("កម្មវត្ថុ", subject),
+                    ("អ្នកទទួលបន្ទុក / អ្នកកត់ត្រា", responsible),
+                    ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", subject),
                 ]
                 if not v.strip()
             ]
@@ -830,22 +881,54 @@ def staff_page():
                 st.error("សូមបំពេញ៖ " + " ។ ".join(missing))
             else:
                 today_str = date.today().isoformat()
-                api_doc_type = "OUTGOING" if is_outgoing else "INCOMING"
-                res = api(
-                    "reserveDraft",
-                    username=st.session_state.user,
-                    date=today_str,
-                    docDate=today_str,
-                    doc_type=api_doc_type,
-                    docType=api_doc_type,
-                    quantity=quantity.strip(),
-                    subject=subject.strip(),
-                    counterparty=counterparty.strip(),
-                    responsible=responsible.strip(),
-                )
-                raw_draft = res.get("draft") or res.get("data") or {}
-                st.session_state.draft = normalize_draft(raw_draft)
-                st.rerun()
+                if is_outgoing:
+                    # លិខិតចេញ៖ កក់លេខព្រាងជាមុនដើម្បីពិនិត្យ/កែប្រែ មុនបញ្ជាក់ជាផ្លូវការ
+                    res = api(
+                        "reserveDraft",
+                        username=st.session_state.user,
+                        date=today_str,
+                        docDate=today_str,
+                        doc_type="OUTGOING",
+                        docType="OUTGOING",
+                        subject=subject.strip(),
+                        counterparty=counterparty.strip(),
+                        responsible=responsible.strip(),
+                        notes=notes.strip(),
+                    )
+                    raw_draft = res.get("draft") or res.get("data") or {}
+                    st.session_state.draft = normalize_draft(raw_draft)
+                    st.session_state.editing = False
+                    st.rerun()
+                else:
+                    # លិខិតចូល៖ ចុះបញ្ជី និងរក្សាទុកចូល Sheet Incoming ដោយផ្ទាល់តាមស្តង់ដារ
+                    res_draft = api(
+                        "reserveDraft",
+                        username=st.session_state.user,
+                        date=today_str,
+                        docDate=today_str,
+                        doc_type="INCOMING",
+                        docType="INCOMING",
+                        subject=subject.strip(),
+                        counterparty=counterparty.strip(),
+                        responsible=responsible.strip(),
+                        notes=notes.strip(),
+                    )
+                    d_created = normalize_draft(res_draft.get("draft") or res_draft.get("data") or {})
+                    res_conf = api("confirmDraft", draft_id=d_created["draft_id"], username=st.session_state.user)
+                    rec = res_conf.get("record") or res_conf.get("data") or {}
+                    if not isinstance(rec, dict):
+                        rec = {}
+                    rec.setdefault("document_no", rec.get("docNumber") or d_created.get("document_no", ""))
+                    rec.setdefault("date", format_date_display(rec.get("docDate") or d_created.get("date", "")))
+                    rec.setdefault("doc_type", "លិខិតចូល")
+                    rec.setdefault("subject", subject.strip())
+                    rec.setdefault("counterparty", counterparty.strip())
+                    rec.setdefault("responsible", responsible.strip())
+                    rec.setdefault("notes", notes.strip())
+                    rec.setdefault("created_by", st.session_state.user)
+                    rec["target_sheet"] = rec.get("targetSheet") or "Incoming"
+                    st.session_state.last_confirmed = rec
+                    st.rerun()
 
 
 def _render_records_table(rows):
@@ -929,7 +1012,7 @@ def admin_page():
         m2.metric("លិខិតចូល (Incoming)", len(incoming_rows))
         m3.metric("សរុបទាំងអស់", len(records))
         with m_save:
-            st.markdown('<div class="compact-save-popover" style="padding-top: 10px;">', unsafe_allow_html=True)
+            st.markdown('<div class="compact-save-popover" style="padding-top: 6px;">', unsafe_allow_html=True)
             with st.popover("💾", help="រក្សាទុក / នាំចេញរបាយការណ៍"):
                 if st.button("📄 PDF", use_container_width=True, key="pop_export_pdf"):
                     st.session_state.trigger_pdf_once = True
@@ -970,7 +1053,6 @@ def admin_page():
                 keyword=keyword.strip(),
             )
 
-        st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
         sub_out, sub_in, sub_all = st.tabs(
             [
                 f"📤 លិខិតចេញ ({len(outgoing_rows)})",
@@ -1010,12 +1092,12 @@ def admin_page():
                         )
                         st.rerun()
 
+
 if "user" not in st.session_state:
     login()
 else:
     with st.sidebar:
         st.markdown("## 📘 ប្រព័ន្ធលិខិត")
-        st.markdown("<div style='height: 4px;'></div>", unsafe_allow_html=True)
         st.write("អ្នកប្រើ៖ " + st.session_state.user)
         st.write("តួនាទី៖ " + ("Admin" if st.session_state.role == "admin" else "Staff"))
         st.divider()
