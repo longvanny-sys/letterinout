@@ -610,3 +610,415 @@ def trigger_popup_pdf_report(records, outgoing_count, incoming_count, keyword=""
 
     html_doc = f"""<!DOCTYPE html>
 <html>
+<head>
+<meta charset="utf-8">
+<title>របាយការណ៍បញ្ជីលិខិតចេញ-ចូល</title>
+<style>
+  body {{ font-family: "Khmer OS Battambang", "Khmer OS Siemreap", sans-serif; margin: 24px; color: #0f172a; }}
+  h2 {{ margin: 0 0 6px 0; color: #0f3559; }}
+  .meta {{ font-size: 13px; color: #475569; margin-bottom: 12px; }}
+  .summary {{ display: flex; gap: 20px; background: #eef5fc; border: 1px solid #c5dcf5; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 14px; }}
+  table {{ width: 100%; border-collapse: collapse; font-size: 12.5px; }}
+  th, td {{ border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }}
+  th {{ background: #f1f5f9; font-weight: 700; color: #0f3559; }}
+  @media print {{ .no-print {{ display: none; }} }}
+</style>
+</head>
+<body>
+  <div class="no-print" style="margin-bottom: 12px;">
+    <button onclick="window.print()" style="padding: 8px 14px; background: #123f6b; color: #fff; border: none; border-radius: 6px; cursor: pointer;">🖨️ បោះពុម្ព / រក្សាទុកជា PDF</button>
+  </div>
+  <h2>របាយការណ៍បញ្ជីលិខិតចេញ-ចូល</h2>
+  <div class="meta">កាលបរិច្ឆេទរបាយការណ៍៖ {today_disp} · {filter_note}</div>
+  <div class="summary">
+    <div><strong>លិខិតចេញ៖</strong> {to_khmer_digits(outgoing_count)}</div>
+    <div><strong>លិខិតចូល៖</strong> {to_khmer_digits(incoming_count)}</div>
+    <div><strong>សរុបទាំងអស់៖</strong> {to_khmer_digits(len(records))}</div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>ល.រ</th><th>ប្រភេទ</th><th>លេខលិខិត</th><th>កាលបរិច្ឆេទ</th><th>កម្មវត្ថុ</th><th>អង្គភាពពាក់ព័ន្ធ</th><th>អ្នកបញ្ចូល</th><th>ស្ថានភាព</th>
+      </tr>
+    </thead>
+    <tbody>{tbody_content}</tbody>
+  </table>
+  <script>
+    window.onload = function() {{
+      setTimeout(function() {{ window.print(); }}, 200);
+    }};
+  </script>
+</body>
+</html>"""
+
+    escaped_html = (
+        html_doc.replace("\\", "\\\\")
+        .replace("`", "\\`")
+        .replace("</script>", "<\\/script>")
+    )
+    components.html(
+        f"""<script>
+        (function() {{
+            const blob = new Blob([`{escaped_html}`], {{ type: 'text/html;charset=utf-8' }});
+            const url = URL.createObjectURL(blob);
+            const win = window.open(url, '_blank', 'width=960,height=720');
+            if (!win) {{
+                alert('សូមអនុញ្ញាត Pop-up សម្រាប់គេហទំព័រនេះ ដើម្បីបើកផ្ទាំង PDF / Print ដោយឡែក។');
+            }}
+        }})();
+        </script>""",
+        height=0,
+        width=0,
+    )
+
+
+def login():
+    st.markdown('<div class="doc-title">ប្រព័ន្ធកត់ត្រាលិខិតចេញ-ចូល</div>', unsafe_allow_html=True)
+    st.caption("DOCUMENT REGISTER SYSTEM")
+    st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
+    _, mid, _ = st.columns([1, 1.25, 1])
+    with mid:
+        with st.container(border=True):
+            st.subheader("ចូលប្រើប្រាស់ប្រព័ន្ធ")
+            with st.form("login_form", clear_on_submit=False):
+                u = st.text_input(
+                    "ឈ្មោះអ្នកប្រើប្រាស់",
+                    placeholder="បញ្ចូលឈ្មោះអ្នកប្រើប្រាស់",
+                    key="login_user",
+                ).strip()
+                p = st.text_input(
+                    "ពាក្យសម្ងាត់",
+                    type="password",
+                    placeholder="បញ្ចូលពាក្យសម្ងាត់",
+                    key="login_pass",
+                )
+                ok = st.form_submit_button(
+                    "ចូលប្រើប្រាស់",
+                    type="primary",
+                    use_container_width=True,
+                    key="login_btn",
+                )
+            if ok:
+                users = st.secrets.get("users", {})
+                user = users.get(u)
+                if user and user.get("password") == p:
+                    st.session_state.user = u
+                    st.session_state.role = str(user.get("role", "staff")).lower()
+                    st.rerun()
+                else:
+                    st.error("ឈ្មោះអ្នកប្រើប្រាស់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។")
+
+
+def staff_page():
+    st.markdown('<div class="doc-title">ស្នើសុំលេខលិខិត</div>', unsafe_allow_html=True)
+
+    if "draft" not in st.session_state:
+        st.session_state.draft = None
+
+    if st.session_state.draft:
+        d = normalize_draft(st.session_state.draft)
+        st.warning("លេខនេះជាលេខព្រាង មិនទាន់ផ្លូវការទេ។ សូមពិនិត្យ និងបញ្ជាក់ដើម្បីបញ្ចូលទៅ Sheet តាមប្រភេទលិខិត។")
+        st.markdown(
+            f"""<div class="number-box">
+                <div class="num-caption">លេខលិខិតព្រាង · {doc_badge_html(d["doc_type"])}</div>
+                <h2>{d["document_no"]}</h2>
+                <div class="num-meta">កាលបរិច្ឆេទ៖ {d["date"]}</div>
+            </div>""",
+            unsafe_allow_html=True,
+        )
+        st.subheader("សូមពិនិត្យព័ត៌មានទាំងអស់")
+        with st.container(border=True):
+            show_record(d)
+
+        st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
+        a, b = st.columns(2)
+        with a:
+            if st.button("✓ រួចរាល់ — បញ្ជាក់ជាផ្លូវការ", type="primary", use_container_width=True):
+                res = api("confirmDraft", draft_id=d["draft_id"], username=st.session_state.user)
+                rec = res.get("record") or res.get("data") or {}
+                if not isinstance(rec, dict):
+                    rec = {}
+                rec.setdefault("document_no", rec.get("docNumber") or d.get("document_no", ""))
+                rec.setdefault("date", format_date_display(rec.get("docDate") or d.get("date", "")))
+                rec.setdefault("doc_type", d.get("doc_type", ""))
+                rec.setdefault("quantity", d.get("quantity", ""))
+                rec.setdefault("subject", d.get("subject", ""))
+                rec.setdefault("counterparty", d.get("counterparty", ""))
+                rec.setdefault("responsible", d.get("responsible", ""))
+                rec.setdefault("created_by", d.get("created_by", st.session_state.user))
+                rec["target_sheet"] = rec.get("targetSheet") or (
+                    "Outgoing" if normalize_doc_code(d.get("doc_type")) == "OUTGOING" else "Incoming"
+                )
+                st.session_state.last_confirmed = rec
+                st.session_state.draft = None
+                st.rerun()
+        with b:
+            if st.button("✎ កែប្រែ", use_container_width=True):
+                st.session_state.editing = not st.session_state.get("editing", False)
+                st.rerun()
+
+        if st.session_state.get("editing"):
+            st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
+            with st.container(border=True):
+                st.markdown("**កែប្រែព័ត៌មានសេចក្តីព្រាង**")
+                quantity_edit = st.text_input("ចំនួន", d.get("quantity", ""), key="edit_quantity")
+                counterparty_edit = st.text_input("អង្គភាព / អ្នកផ្ញើ-អ្នកទទួល", d.get("counterparty", ""), key="edit_counterparty")
+                responsible_edit = st.text_input("អ្នកទទួលបន្ទុក", d.get("responsible", ""), key="edit_responsible")
+                subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារ", d.get("subject", ""), key="edit_subject")
+                if st.button("រក្សាទុកការកែប្រែ និងពិនិត្យម្ដងទៀត", type="primary", key="save_edit_btn"):
+                    res = api(
+                        "updateDraft",
+                        draft_id=d["draft_id"],
+                        username=st.session_state.user,
+                        quantity=quantity_edit,
+                        subject=subject_edit,
+                        counterparty=counterparty_edit,
+                        responsible=responsible_edit,
+                    )
+                    st.session_state.draft = normalize_draft(res.get("draft") or res.get("data") or {})
+                    st.session_state.editing = False
+                    st.rerun()
+        return
+
+    if st.session_state.get("last_confirmed"):
+        r = st.session_state.pop("last_confirmed")
+        sheet_label = r.get("target_sheet") or ("Outgoing" if normalize_doc_code(r.get("doc_type")) == "OUTGOING" else "Incoming")
+        st.success(f"បានចេញលេខផ្លូវការ៖ {r['document_no']} (រក្សាទុកក្នុង Sheet: {sheet_label})")
+        with st.container(border=True):
+            show_record(r)
+        st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
+
+    with st.container(border=True):
+        doc_type = st.radio(
+            "ជ្រើសរើសប្រភេទលិខិត",
+            ["លិខិតចេញ", "លិខិតចូល"],
+            horizontal=True,
+            key="new_doc_type",
+        )
+        is_outgoing = doc_type == "លិខិតចេញ"
+        cp_label = "អ្នកទទួល / អង្គភាពទទួល" if is_outgoing else "អ្នកផ្ញើ / អង្គភាពផ្ញើ"
+        cp_placeholder = "ឧ. ក្រសួង / មន្ទីរ / អង្គភាពទទួល..." if is_outgoing else "ឧ. ក្រសួង / មន្ទីរ / អង្គភាពផ្ញើមក..."
+
+        c1, c2 = st.columns([2, 1])
+        with c1:
+            counterparty = st.text_input(cp_label, placeholder=cp_placeholder, key="new_counterparty")
+        with c2:
+            quantity = st.text_input("ចំនួន", value="", key="new_quantity")
+
+        responsible = st.text_input("អ្នកទទួលបន្ទុក / អ្នកកត់ត្រា", placeholder="ឈ្មោះមន្ត្រីទទួលបន្ទុក", key="new_responsible")
+
+        subject = st.text_area(
+            "កម្មវត្ថុ / ខ្លឹមសារលិខិត",
+            height=105,
+            placeholder="ឧ. លិខិតអញ្ជើញ..., សំណើ..., របាយការណ៍ស្តីពី...",
+            key="new_subject",
+        )
+
+        submit = st.button("ស្នើលេខ", type="primary", use_container_width=True, key="new_submit_btn")
+
+        if submit:
+            missing = [
+                n
+                for n, v in [
+                    (cp_label, counterparty),
+                    ("អ្នកទទួលបន្ទុក", responsible),
+                    ("កម្មវត្ថុ", subject),
+                ]
+                if not v.strip()
+            ]
+            if missing:
+                st.error("សូមបំពេញ៖ " + " ។ ".join(missing))
+            else:
+                today_str = date.today().isoformat()
+                api_doc_type = "OUTGOING" if is_outgoing else "INCOMING"
+                res = api(
+                    "reserveDraft",
+                    username=st.session_state.user,
+                    date=today_str,
+                    docDate=today_str,
+                    doc_type=api_doc_type,
+                    docType=api_doc_type,
+                    quantity=quantity.strip(),
+                    subject=subject.strip(),
+                    counterparty=counterparty.strip(),
+                    responsible=responsible.strip(),
+                )
+                raw_draft = res.get("draft") or res.get("data") or {}
+                st.session_state.draft = normalize_draft(raw_draft)
+                st.rerun()
+
+
+def _render_records_table(rows):
+    if not rows:
+        st.info("មិនមានទិន្នន័យលិខិតក្នុងប្រភេទនេះទេ។")
+        return
+
+    formatted_rows = []
+    for r in rows:
+        raw_date = r.get("docDate") or r.get("date") or ""
+        formatted_rows.append(
+            {
+                "Sheet": r.get("sheetName") or ("Outgoing" if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "OUTGOING" else "Incoming"),
+                "ប្រភេទលិខិត": to_khmer_doc_type(r.get("docType") or r.get("doc_type")),
+                "លេខលិខិត": r.get("docNumber") or r.get("document_no") or "",
+                "កាលបរិច្ឆេទ": format_date_display(raw_date),
+                "កម្មវត្ថុ": r.get("subject") or "",
+                "អង្គភាពពាក់ព័ន្ធ": r.get("senderOrReceiver") or r.get("counterparty") or "",
+                "កំណត់សម្គាល់": r.get("notes") or "",
+                "អ្នកបញ្ចូល": r.get("createdBy") or r.get("created_by") or "",
+                "ស្ថានភាព": r.get("status") or "",
+            }
+        )
+    st.dataframe(formatted_rows, use_container_width=True, hide_index=True)
+
+
+def admin_page():
+    st.markdown('<div class="doc-title">ផ្ទាំងគ្រប់គ្រង Admin</div>', unsafe_allow_html=True)
+    t1, t2, t3 = st.tabs(["ការកំណត់លេខ", "បញ្ជីលិខិតផ្លូវការ (ចេញ / ចូល)", "សំណើកែតម្រូវ"])
+
+    with t1:
+        s_res = api("getSettings")
+        s = s_res.get("settings") or s_res.get("data") or {}
+        with st.container(border=True):
+            with st.form("settings"):
+                prefix = st.text_input(
+                    "អក្សរកាត់ / Prefix (ORG_SUFFIX)",
+                    s.get("ORG_SUFFIX") or s.get("prefix") or "ក.ខ.គ./វ.ទ",
+                )
+                year = st.text_input(
+                    "ឆ្នាំខ្លី (CURRENT_YEAR)",
+                    str(s.get("CURRENT_YEAR") or s.get("year_short") or "២៧"),
+                )
+                c1, c2 = st.columns(2)
+                with c1:
+                    out_val = s.get("OUTGOING_COUNTER") or s.get("out_next") or "0"
+                    out = st.number_input("លេខរៀងបច្ចុប្បន្ន — លិខិតចេញ (OUTGOING_COUNTER)", min_value=0, value=int(float(out_val)))
+                with c2:
+                    in_val = s.get("INCOMING_COUNTER") or s.get("in_next") or "0"
+                    inc = st.number_input("លេខរៀងបច្ចុប្បន្ន — លិខិតចូល (INCOMING_COUNTER)", min_value=0, value=int(float(in_val)))
+
+                save = st.form_submit_button("រក្សាទុកការកំណត់", type="primary")
+            if save:
+                api(
+                    "saveSettings",
+                    username=st.session_state.user,
+                    ORG_SUFFIX=prefix.strip(),
+                    CURRENT_YEAR=str(year).strip(),
+                    OUTGOING_COUNTER=int(out),
+                    INCOMING_COUNTER=int(inc),
+                    prefix=prefix.strip(),
+                    year_short=str(year).strip(),
+                    out_next=int(out),
+                    in_next=int(inc),
+                )
+                st.success("បានរក្សាទុកការកំណត់លេខចេញ-ចូលរួចរាល់។")
+
+    with t2:
+        keyword = st.text_input(
+            "ស្វែងរកតាមលេខលិខិត កម្មវត្ថុ ឬអង្គភាព",
+            placeholder="វាយពាក្យគន្លឹះដើម្បីស្វែងរក...",
+        )
+        rec_res = api("listRecords", keyword=keyword.strip())
+        records = rec_res.get("records") or rec_res.get("data") or []
+
+        outgoing_rows = [r for r in records if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "OUTGOING"]
+        incoming_rows = [r for r in records if normalize_doc_code(r.get("docType") or r.get("doc_type")) == "INCOMING"]
+
+        m1, m2, m3, m_save = st.columns([1.2, 1.2, 1.2, 0.45])
+        m1.metric("លិខិតចេញ (Outgoing)", len(outgoing_rows))
+        m2.metric("លិខិតចូល (Incoming)", len(incoming_rows))
+        m3.metric("សរុបទាំងអស់", len(records))
+        with m_save:
+            st.markdown('<div class="compact-save-popover" style="padding-top: 10px;">', unsafe_allow_html=True)
+            with st.popover("💾", help="រក្សាទុក / នាំចេញរបាយការណ៍"):
+                if st.button("📄 PDF", use_container_width=True, key="pop_export_pdf"):
+                    st.session_state.trigger_pdf_once = True
+                    st.rerun()
+
+                try:
+                    word_data = build_word_bytes(records, len(outgoing_rows), len(incoming_rows), keyword.strip())
+                    st.download_button(
+                        label="📝 Word",
+                        data=word_data,
+                        file_name=f"document_report_{date.today().isoformat()}.docx",
+                        mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        use_container_width=True,
+                        key="pop_export_word",
+                    )
+                except ModuleNotFoundError:
+                    st.caption("ខ្វះ python-docx")
+
+                try:
+                    excel_data = build_excel_bytes(records)
+                    st.download_button(
+                        label="📊 Excel",
+                        data=excel_data,
+                        file_name=f"document_report_{date.today().isoformat()}.xlsx",
+                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        use_container_width=True,
+                        key="pop_export_excel",
+                    )
+                except ModuleNotFoundError:
+                    st.caption("ខ្វះ openpyxl")
+            st.markdown("</div>", unsafe_allow_html=True)
+
+        if st.session_state.pop("trigger_pdf_once", False):
+            trigger_popup_pdf_report(
+                records=records,
+                outgoing_count=len(outgoing_rows),
+                incoming_count=len(incoming_rows),
+                keyword=keyword.strip(),
+            )
+
+        st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
+        sub_out, sub_in, sub_all = st.tabs(
+            [
+                f"📤 លិខិតចេញ ({len(outgoing_rows)})",
+                f"📥 លិខិតចូល ({len(incoming_rows)})",
+                f"📋 បញ្ជីរួម ({len(records)})",
+            ]
+        )
+        with sub_out:
+            _render_records_table(outgoing_rows)
+        with sub_in:
+            _render_records_table(incoming_rows)
+        with sub_all:
+            _render_records_table(records)
+
+    with t3:
+        corr_res = api("listCorrections")
+        items = corr_res.get("corrections") or corr_res.get("data") or []
+        pending = [x for x in items if str(x.get("status", "")).lower() == "pending"]
+        if not pending:
+            st.info("មិនមានសំណើកំពុងរង់ចាំ។")
+        for x in pending:
+            cid = str(x.get("correction_id") or x.get("requestId") or "")
+            with st.expander(f'{x.get("document_no") or x.get("docNumber") or "—"} — {x.get("requested_by") or x.get("requestedBy") or "—"}'):
+                st.write("ចំណុចត្រូវកែ៖", x.get("field") or "—")
+                st.write("តម្លៃថ្មី៖", x.get("requested_value") or x.get("proposedChanges") or "—")
+                st.write("មូលហេតុ៖", x.get("reason") or "—")
+                with st.form("corr_" + cid):
+                    replacement = st.text_input("តម្លៃដែល Admin អនុម័ត", x.get("requested_value") or x.get("proposedChanges") or "")
+                    decision = st.radio("លទ្ធផល", ["Approved", "Rejected"], horizontal=True)
+                    if st.form_submit_button("ដោះស្រាយ", type="primary"):
+                        api(
+                            "resolveCorrection",
+                            correction_id=cid,
+                            username=st.session_state.user,
+                            decision=decision,
+                            replacement=replacement,
+                        )
+                        st.rerun()
+
+
+if "user" not in st.session_state:
+    login()
+else:
+    with st.sidebar:
+        st.markdown("## 📘 ប្រព័ន្ធលិខិត")
+        st.markdown("<div style='height: 4px;'></div>", unsafe_allow_html=True)
+        st.write("អ្នកប្រើ៖ " + st.session_state.user)
+        st.write("តួនាទី៖ " + ("Admin" if st.session_state.role == "admin" else "Staff"))
+        st.divider()
+        if st.button("ចាកចេញ", use_container_width=True):
+            for k in ["user", "role", "draft", "editing", "last_confirmed", "trigger_pdf
