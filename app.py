@@ -347,6 +347,34 @@ input, textarea, select {
     word-break: break-word;
 }
 
+/* Export Buttons: កុំឱ្យកាត់អក្សរជា ... លើអេក្រង់តូច */
+.export-btn-row [data-testid="stHorizontalBlock"] {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+}
+.export-btn-row [data-testid="column"] {
+    flex: 1 1 auto !important;
+    min-width: 96px !important;
+}
+.export-btn-row .stButton > button,
+.export-btn-row .stDownloadButton > button {
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    min-width: max-content !important;
+    width: 100% !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+}
+.export-btn-row .stButton > button p,
+.export-btn-row .stDownloadButton > button p,
+.export-btn-row .stButton > button span,
+.export-btn-row .stDownloadButton > button span {
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+}
+
 /* Printable Report Box */
 .print-report-box {
     background: #ffffff;
@@ -1006,8 +1034,9 @@ def admin_page():
         m2.metric("លិខិតចូល (Incoming)", len(incoming_rows))
         m3.metric("សរុបទាំងអស់", len(records))
 
-        _, _, exp_col = st.columns([1, 1, 1.45])
-        with exp_col:
+        st.markdown('<div class="export-btn-row">', unsafe_allow_html=True)
+        _, exp_wrap = st.columns([1.1, 1.9])
+        with exp_wrap:
             b_pdf, b_word, b_excel = st.columns(3)
             with b_pdf:
                 if st.button("📄 PDF", use_container_width=True, key="btn_export_pdf"):
@@ -1039,6 +1068,7 @@ def admin_page():
                     )
                 except ModuleNotFoundError:
                     st.caption("ខ្វះ openpyxl")
+        st.markdown("</div>", unsafe_allow_html=True)
 
         if st.session_state.get("show_print_report"):
             _render_printable_report(
