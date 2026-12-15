@@ -863,7 +863,7 @@ def staff_page():
                 key="new_notes",
             )
 
-        btn_label = "ស្នើលេខព្រាង" if is_outgoing else "ចុះបញ្ជីលិខិតចូល"
+        btn_label = "ស្នើលេខចេញ" if is_outgoing else "ចុះបញ្ជីលិខិតចូល"
         submit = st.button(btn_label, type="primary", use_container_width=True, key="new_submit_btn")
 
         if submit:
