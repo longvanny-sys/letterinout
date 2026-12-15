@@ -1010,11 +1010,7 @@ def admin_page():
                         )
                         st.rerun()
 
-
 if "user" not in st.session_state:
-    login()
-else:
-    with st.if "user" not in st.session_state:
     login()
 else:
     with st.sidebar:
