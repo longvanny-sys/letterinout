@@ -191,7 +191,7 @@ input, textarea, button, select {
     font-weight: 700 !important;
     color: #ffffff !important;
     visibility: visible !important;
-    display: inline-block !important;
+    display: outline-block !important;
 }
 
 /* ស្ដារ Icon ភ្នែក (visibility) ក្នុងប្រអប់ពាក្យសម្ងាត់ កុំឲ្យចេញជាអក្សរ visibility */
