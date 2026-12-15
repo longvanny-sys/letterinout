@@ -2,6 +2,7 @@ from datetime import date, datetime
 import io
 import requests
 import streamlit as st
+import streamlit.components.v1 as components
 
 st.set_page_config(
     page_title="ប្រព័ន្ធកត់ត្រាលិខិតចេញ-ចូល",
@@ -375,100 +376,6 @@ input, textarea, select {
     text-overflow: clip !important;
 }
 
-/* Printable Report Box */
-.print-report-box {
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-radius: 12px;
-    padding: 18px 20px;
-    margin: 10px 0 14px 0;
-    box-shadow: 0 2px 8px rgba(15, 53, 89, 0.06);
-}
-.print-report-header h3 {
-    margin: 0 0 4px 0;
-    color: var(--navy-dark);
-    font-size: 18px;
-    font-weight: 700;
-}
-.print-meta {
-    font-size: 13px;
-    color: var(--text-muted);
-    margin-bottom: 12px;
-}
-.print-summary-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-    background: var(--soft-blue-bg);
-    border: 1px solid var(--soft-blue-border);
-    padding: 10px 14px;
-    border-radius: 8px;
-    margin-bottom: 12px;
-    font-size: 14px;
-}
-.print-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-}
-.print-table th,
-.print-table td {
-    border: 1px solid #cbd5e1;
-    padding: 6px 8px;
-    text-align: left;
-    vertical-align: top;
-}
-.print-table th {
-    background: #f1f5f9;
-    font-weight: 700;
-    color: var(--navy-dark);
-}
-.print-actions {
-    margin-top: 12px;
-    display: flex;
-    justify-content: flex-end;
-}
-.btn-trigger-print {
-    background-color: var(--navy-main);
-    color: #ffffff;
-    border: none;
-    border-radius: 8px;
-    padding: 8px 16px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-}
-.btn-trigger-print:hover {
-    background-color: var(--navy-dark);
-}
-
-@media print {
-    [data-testid="stSidebar"],
-    [data-testid="stHeader"],
-    [data-testid="stToolbar"],
-    .doc-title,
-    [data-testid="stTabs"],
-    [data-testid="stTextInput"],
-    [data-testid="stMetric"],
-    [data-testid="stDownloadButton"],
-    .no-print {
-        display: none !important;
-    }
-    [data-testid="stAppViewContainer"],
-    .main,
-    .block-container {
-        background: #ffffff !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        max-width: 100% !important;
-    }
-    .print-report-box {
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-    }
-}
-
 @media (max-width: 768px) {
     .rec-grid {
         grid-template-columns: 1fr;
@@ -694,77 +601,88 @@ def build_word_bytes(records, outgoing_count, incoming_count, keyword=""):
     return buf.getvalue()
 
 
-def _render_printable_report(records, outgoing_rows, incoming_rows, keyword=""):
+def trigger_popup_pdf_report(records, outgoing_count, incoming_count, keyword=""):
     today_disp = format_date_display(date.today())
-    filter_note = f"ពាក្យស្វែងរក៖ «{keyword}»" if keyword else "បញ្ជីទាំងអស់ (មិនមាន Filter)"
+    filter_note = f"ពាក្យស្វែងរក៖ «{keyword}»" if keyword else "បញ្ជីទាំងអស់"
 
-    table_rows_html = []
+    rows_html = []
     for idx, r in enumerate(records, start=1):
         raw_date = r.get("docDate") or r.get("date") or ""
-        doc_no = r.get("docNumber") or r.get("document_no") or "—"
-        doc_t = to_khmer_doc_type(r.get("docType") or r.get("doc_type")) or "—"
-        d_str = format_date_display(raw_date)
-        subj = str(r.get("subject") or "—")
-        cp = str(r.get("senderOrReceiver") or r.get("counterparty") or "—")
-        by = str(r.get("createdBy") or r.get("created_by") or "—")
-        status = str(r.get("status") or "—")
-
-        table_rows_html.append(
-            f"""<tr>
-                <td>{to_khmer_digits(idx)}</td>
-                <td>{doc_t}</td>
-                <td>{doc_no}</td>
-                <td>{d_str}</td>
-                <td>{subj}</td>
-                <td>{cp}</td>
-                <td>{by}</td>
-                <td>{status}</td>
-            </tr>"""
+        doc_no = str(r.get("docNumber") or r.get("document_no") or "—").replace("<", "&lt;")
+        doc_t = str(to_khmer_doc_type(r.get("docType") or r.get("doc_type")) or "—").replace("<", "&lt;")
+        d_str = str(format_date_display(raw_date)).replace("<", "&lt;")
+        subj = str(r.get("subject") or "—").replace("<", "&lt;")
+        cp = str(r.get("senderOrReceiver") or r.get("counterparty") or "—").replace("<", "&lt;")
+        by = str(r.get("createdBy") or r.get("created_by") or "—").replace("<", "&lt;")
+        status = str(r.get("status") or "—").replace("<", "&lt;")
+        rows_html.append(
+            f"<tr><td>{to_khmer_digits(idx)}</td><td>{doc_t}</td><td>{doc_no}</td><td>{d_str}</td><td>{subj}</td><td>{cp}</td><td>{by}</td><td>{status}</td></tr>"
         )
 
-    rows_joined = "".join(table_rows_html) if table_rows_html else (
-        '<tr><td colspan="8" style="text-align:center;">មិនមានទិន្នន័យសម្រាប់បោះពុម្ព</td></tr>'
-    )
+    tbody_content = "".join(rows_html) if rows_html else '<tr><td colspan="8" style="text-align:center;">មិនមានទិន្នន័យ</td></tr>'
 
-    st.markdown(
-        f"""
-        <div class="print-report-box" id="printable-report">
-            <div class="print-report-header">
-                <h3>របាយការណ៍បញ្ជីលិខិតចេញ-ចូល</h3>
-                <div class="print-meta">
-                    កាលបរិច្ឆេទរបាយការណ៍៖ {today_disp} · {filter_note}
-                </div>
-            </div>
-            <div class="print-summary-grid">
-                <div><strong>លិខិតចេញ៖</strong> {to_khmer_digits(len(outgoing_rows))}</div>
-                <div><strong>លិខិតចូល៖</strong> {to_khmer_digits(len(incoming_rows))}</div>
-                <div><strong>សរុបទាំងអស់៖</strong> {to_khmer_digits(len(records))}</div>
-            </div>
-            <table class="print-table">
-                <thead>
-                    <tr>
-                        <th>ល.រ</th>
-                        <th>ប្រភេទ</th>
-                        <th>លេខលិខិត</th>
-                        <th>កាលបរិច្ឆេទ</th>
-                        <th>កម្មវត្ថុ</th>
-                        <th>អង្គភាពពាក់ព័ន្ធ</th>
-                        <th>អ្នកបញ្ចូល</th>
-                        <th>ស្ថានភាព</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {rows_joined}
-                </tbody>
-            </table>
-            <div class="print-actions no-print">
-                <button type="button" onclick="window.print()" class="btn-trigger-print">
-                    🖨️ បោះពុម្ព / រក្សាទុកជា PDF
-                </button>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    html_doc = f"""<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>របាយការណ៍បញ្ជីលិខិតចេញ-ចូល</title>
+<style>
+  body {{ font-family: "Khmer OS Battambang", "Khmer OS Siemreap", sans-serif; margin: 24px; color: #0f172a; }}
+  h2 {{ margin: 0 0 6px 0; color: #0f3559; }}
+  .meta {{ font-size: 13px; color: #475569; margin-bottom: 12px; }}
+  .summary {{ display: flex; gap: 20px; background: #eef5fc; border: 1px solid #c5dcf5; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 14px; }}
+  table {{ width: 100%; border-collapse: collapse; font-size: 12.5px; }}
+  th, td {{ border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }}
+  th {{ background: #f1f5f9; font-weight: 700; color: #0f3559; }}
+  @media print {{ .no-print {{ display: none; }} }}
+</style>
+</head>
+<body>
+  <div class="no-print" style="margin-bottom: 12px;">
+    <button onclick="window.print()" style="padding: 8px 14px; background: #123f6b; color: #fff; border: none; border-radius: 6px; cursor: pointer;">🖨️ បោះពុម្ព / រក្សាទុកជា PDF</button>
+  </div>
+  <h2>របាយការណ៍បញ្ជីលិខិតចេញ-ចូល</h2>
+  <div class="meta">កាលបរិច្ឆេទរបាយការណ៍៖ {today_disp} · {filter_note}</div>
+  <div class="summary">
+    <div><strong>លិខិតចេញ៖</strong> {to_khmer_digits(outgoing_count)}</div>
+    <div><strong>លិខិតចូល៖</strong> {to_khmer_digits(incoming_count)}</div>
+    <div><strong>សរុបទាំងអស់៖</strong> {to_khmer_digits(len(records))}</div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>ល.រ</th><th>ប្រភេទ</th><th>លេខលិខិត</th><th>កាលបរិច្ឆេទ</th><th>កម្មវត្ថុ</th><th>អង្គភាពពាក់ព័ន្ធ</th><th>អ្នកបញ្ចូល</th><th>ស្ថានភាព</th>
+      </tr>
+    </thead>
+    <tbody>{tbody_content}</tbody>
+  </table>
+  <script>
+    window.onload = function() {{
+      setTimeout(function() {{ window.print(); }}, 200);
+    }};
+  </script>
+</body>
+</html>"""
+
+    # បង្កើត HTML blob ហើយបើកក្នុង window/tab ថ្មីដាច់ដោយឡែក មិនបង្ហាញក្នុងផ្ទាំង app
+    escaped_html = (
+        html_doc.replace("\\", "\\\\")
+        .replace("`", "\\`")
+        .replace("</script>", "<\\/script>")
+    )
+    components.html(
+        f"""<script>
+        (function() {{
+            const blob = new Blob([`{escaped_html}`], {{ type: 'text/html;charset=utf-8' }});
+            const url = URL.createObjectURL(blob);
+            const win = window.open(url, '_blank', 'width=960,height=720');
+            if (!win) {{
+                alert('សូមអនុញ្ញាត Pop-up សម្រាប់គេហទំព័រនេះ ដើម្បីបើកផ្ទាំង PDF / Print ដោយឡែក។');
+            }}
+        }})();
+        </script>""",
+        height=0,
+        width=0,
     )
 
 
@@ -1040,7 +958,7 @@ def admin_page():
             b_pdf, b_word, b_excel = st.columns(3)
             with b_pdf:
                 if st.button("📄 PDF", use_container_width=True, key="btn_export_pdf"):
-                    st.session_state.show_print_report = not st.session_state.get("show_print_report", False)
+                    st.session_state.trigger_pdf_once = True
                     st.rerun()
             with b_word:
                 try:
@@ -1070,11 +988,11 @@ def admin_page():
                     st.caption("ខ្វះ openpyxl")
         st.markdown("</div>", unsafe_allow_html=True)
 
-        if st.session_state.get("show_print_report"):
-            _render_printable_report(
+        if st.session_state.pop("trigger_pdf_once", False):
+            trigger_popup_pdf_report(
                 records=records,
-                outgoing_rows=outgoing_rows,
-                incoming_rows=incoming_rows,
+                outgoing_count=len(outgoing_rows),
+                incoming_count=len(incoming_rows),
                 keyword=keyword.strip(),
             )
 
@@ -1129,7 +1047,7 @@ else:
         st.write("តួនាទី៖ " + ("Admin" if st.session_state.role == "admin" else "Staff"))
         st.divider()
         if st.button("ចាកចេញ", use_container_width=True):
-            for k in ["user", "role", "draft", "editing", "last_confirmed", "show_print_report"]:
+            for k in ["user", "role", "draft", "editing", "last_confirmed", "trigger_pdf_once"]:
                 st.session_state.pop(k, None)
             st.rerun()
     admin_page() if st.session_state.role == "admin" else staff_page()
