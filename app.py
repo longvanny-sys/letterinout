@@ -183,6 +183,16 @@ input, textarea, button, select {
     visibility: visible !important;
     display: inline-block !important;
 }
+[data-testid="stSidebarCollapseButton"] button::before {
+    content: "☰" !important;
+    font-family: var(--font-khmer), sans-serif !important;
+    font-size: 20px !important;
+    line-height: 1 !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    visibility: visible !important;
+    display: inline-block !important;
+}
 
 /* ស្ដារ Icon ភ្នែក (visibility) ក្នុងប្រអប់ពាក្យសម្ងាត់ កុំឲ្យចេញជាអក្សរ visibility */
 [data-testid="stTextInput"] [data-testid="stIconMaterial"],
