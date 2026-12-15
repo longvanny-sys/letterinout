@@ -57,7 +57,6 @@ def _parse_date_safe(val):
     if not s or s == "—":
         return None
 
-    # លុបផ្នែក "(Indochina Time)" ឬ "00:00:00 GMT+0700" ចេញ
     if "(" in s:
         s = s.split("(", 1)[0].strip()
 
@@ -79,7 +78,6 @@ def _parse_date_safe(val):
         except ValueError:
             continue
 
-    # ប្រសិនបើមានទម្រង់ដូច "Mon Dec 14 2026 ..." ព្យាយាមចាប់យក ៤ ផ្នែកដំបូង (DayName Month Day Year)
     parts = s.split()
     if len(parts) >= 4:
         short_4 = " ".join(parts[:4])
@@ -123,79 +121,78 @@ st.markdown(
     background-color: var(--surface-bg);
 }
 
-[data-testid="stAppViewContainer"],
-[data-testid="stAppViewContainer"] *,
+/* កំណត់ Font ខ្មែរសម្រាប់អក្សរ និងធាតុ UI ដោយមិនសង្កត់លើ Icon */
+[data-testid="stAppViewContainer"] .main,
 [data-testid="stMarkdownContainer"],
 [data-testid="stMarkdownContainer"] *,
 [data-testid="stHeading"],
 [data-testid="stHeading"] *,
 [data-testid="stWidgetLabel"],
 [data-testid="stWidgetLabel"] *,
-input, textarea, button, select {
+input, textarea, select {
     font-family: var(--font-khmer) !important;
     letter-spacing: 0px !important;
     text-shadow: none !important;
-    font-weight: 500 !important;
 }
 
-/* ជំនួស double_arrow_right / keyboard_double_arrow_right លើប៊ូតុង Sidebar ដោយ ☰ */
-[data-testid="collapsedControl"],
-[data-testid="stSidebarCollapsedControl"],
-[data-testid="stSidebarCollapseButton"] {
+/* រក្សា Font Icon ដើមរបស់ Streamlit ឱ្យដំណើរការធម្មតា */
+[data-testid="stIconMaterial"],
+.material-symbols-rounded,
+.material-symbols-outlined {
+    font-family: "Material Symbols Rounded", "Material Icons" !important;
+    font-weight: normal !important;
+    font-style: normal !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
+}
+
+/* ជំនួសប៊ូតុងបើក Sidebar (ពេល Sidebar បិទ) ទៅជាសញ្ញា ☰ */
+[data-testid="stSidebarCollapsedControl"] button > *,
+[data-testid="collapsedControl"] button > * {
+    display: none !important;
+}
+
+[data-testid="stSidebarCollapsedControl"] button,
+[data-testid="collapsedControl"] button {
     position: relative !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    border-radius: 8px !important;
+    background-color: #eef5fc !important;
+    border: 1px solid #c5dcf5 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    box-shadow: 0 2px 6px rgba(15, 53, 89, 0.08) !important;
 }
 
-[data-testid="collapsedControl"] [data-testid="stIconMaterial"],
-[data-testid="collapsedControl"] span,
-[data-testid="stSidebarCollapsedControl"] [data-testid="stIconMaterial"],
-[data-testid="stSidebarCollapsedControl"] span,
-[data-testid="stSidebarCollapseButton"] [data-testid="stIconMaterial"],
-[data-testid="stSidebarCollapseButton"] span {
-    font-size: 0 !important;
-    line-height: 0 !important;
-    color: transparent !important;
-    opacity: 0 !important;
-    width: 0 !important;
-    max-width: 0 !important;
-    overflow: hidden !important;
-    display: inline-block !important;
+[data-testid="stSidebarCollapsedControl"] button:hover,
+[data-testid="collapsedControl"] button:hover {
+    background-color: #dcebfa !important;
+    border-color: #9ec5ec !important;
 }
 
-[data-testid="collapsedControl"] button::after,
-[data-testid="stSidebarCollapsedControl"] button::after {
+[data-testid="stSidebarCollapsedControl"] button::after,
+[data-testid="collapsedControl"] button::after {
     content: "☰" !important;
     font-family: var(--font-khmer), sans-serif !important;
     font-size: 20px !important;
-    line-height: 1 !important;
     font-weight: 700 !important;
+    line-height: 1 !important;
     color: #0f3559 !important;
-    visibility: visible !important;
     display: inline-block !important;
 }
 
-[data-testid="stSidebarCollapseButton"] button::after {
-    content: "☰" !important;
-    font-family: var(--font-khmer), sans-serif !important;
-    font-size: 20px !important;
-    line-height: 1 !important;
-    font-weight: 700 !important;
-    color: #ffffff !important;
-    visibility: visible !important;
-    display: inline-block !important;
-}
-
-/* ស្ដារ Icon ភ្នែក (visibility) ក្នុងប្រអប់ពាក្យសម្ងាត់ កុំឲ្យចេញជាអក្សរ visibility */
+/* ស្ដារ Icon ភ្នែក (visibility) ក្នុងប្រអប់ពាក្យសម្ងាត់ */
 [data-testid="stTextInput"] [data-testid="stIconMaterial"],
 [data-testid="stTextInput"] button [data-testid="stIconMaterial"] {
     font-family: "Material Symbols Rounded", "Material Icons" !important;
     font-size: 20px !important;
     line-height: 1 !important;
-    font-weight: normal !important;
     color: #475569 !important;
     opacity: 1 !important;
-    width: auto !important;
-    max-width: none !important;
-    overflow: visible !important;
 }
 
 .block-container,
@@ -215,14 +212,18 @@ input, textarea, button, select {
     padding-left: 1.15rem !important;
     padding-right: 1.15rem !important;
 }
-[data-testid="stSidebar"],
-[data-testid="stSidebar"] * {
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] *,
+[data-testid="stSidebar"] [data-testid="stHeading"],
+[data-testid="stSidebar"] [data-testid="stHeading"] * {
     color: #ffffff !important;
     font-family: var(--font-khmer) !important;
     line-height: 1.75 !important;
     letter-spacing: 0px !important;
     text-shadow: none !important;
-    font-weight: 500 !important;
+}
+[data-testid="stSidebar"] [data-testid="stIconMaterial"] {
+    color: #ffffff !important;
 }
 [data-testid="stSidebar"] hr {
     border-color: rgba(255, 255, 255, 0.16) !important;
@@ -256,7 +257,7 @@ input, textarea, button, select {
     padding: 18px 24px;
     border-radius: 12px;
     font-size: 20px;
-    font-weight: 600 !important;
+    font-weight: 600;
     line-height: 1.8 !important;
     margin-top: 4px;
     margin-bottom: 1.25rem;
@@ -277,7 +278,7 @@ input, textarea, button, select {
 }
 .number-box .num-caption {
     font-size: 14px;
-    font-weight: 600 !important;
+    font-weight: 600;
     color: var(--text-muted);
     line-height: 1.7 !important;
 }
@@ -285,7 +286,7 @@ input, textarea, button, select {
     color: var(--navy-light) !important;
     margin: 6px 0 !important;
     font-size: 25px !important;
-    font-weight: 600 !important;
+    font-weight: 700 !important;
     line-height: 1.65 !important;
 }
 .number-box .num-meta {
@@ -301,7 +302,7 @@ input, textarea, button, select {
     padding: 3px 10px;
     border-radius: 999px;
     font-size: 12.5px;
-    font-weight: 600 !important;
+    font-weight: 600;
     line-height: 1.55 !important;
 }
 .badge-out {
@@ -334,7 +335,7 @@ input, textarea, button, select {
 .rec-label {
     font-size: 13px;
     color: var(--text-muted);
-    font-weight: 600 !important;
+    font-weight: 600;
     line-height: 1.65 !important;
 }
 .rec-val {
@@ -375,6 +376,7 @@ input, textarea, button, select {
 }
 .stButton > button,
 .stFormSubmitButton > button {
+    font-family: var(--font-khmer) !important;
     border-radius: 8px !important;
     padding: 0.52rem 1rem !important;
     font-weight: 600 !important;
