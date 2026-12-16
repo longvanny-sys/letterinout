@@ -201,11 +201,12 @@ input, textarea, select {
     opacity: 1 !important;
 }
 
-/* បង្រួម padding លើ-ក្រោមឱ្យជិត និងកាត់បន្ថយការ scroll */
+/* បង្កើន padding-top ឱ្យផុតពីរបារ Header របស់ Streamlit */
 .block-container,
-[data-testid="stAppViewContainer"] .main .block-container {
-    padding-top: 1.25rem !important;
-    padding-bottom: 1.1rem !important;
+[data-testid="stAppViewContainer"] .main .block-container,
+section.main > div.block-container {
+    padding-top: 3.5rem !important;
+    padding-bottom: 1.2rem !important;
     max-width: 1120px !important;
 }
 
@@ -268,14 +269,15 @@ input, textarea, select {
     background: linear-gradient(95deg, var(--navy-dark) 0%, var(--navy-main) 55%, var(--navy-light) 100%);
     color: #ffffff !important;
     font-family: var(--font-title) !important;
-    padding: 14px 20px;
-    border-radius: 10px;
-    font-size: 18px;
-    font-weight: 400;
-    line-height: 1.75 !important;
-    margin-top: 0px;
-    margin-bottom: 0.75rem;
+    padding: 15px 22px !important;
+    border-radius: 10px !important;
+    font-size: 18px !important;
+    font-weight: 400 !important;
+    line-height: 1.9 !important;
+    margin-top: 0.25rem !important;
+    margin-bottom: 0.85rem !important;
     box-shadow: 0 3px 10px rgba(15, 53, 89, 0.14);
+    overflow: visible !important;
 }
 
 /* Draft Number Highlight Box */
@@ -391,13 +393,13 @@ input, textarea, select {
     }
     .doc-title {
         font-size: 16px;
-        padding: 12px 16px;
+        padding: 13px 16px !important;
     }
 }
 
 /* Spacing refinements across Streamlit blocks & inputs */
 [data-testid="stVerticalBlock"] > div {
-    gap: 2.60rem !important;
+    gap: 0.35rem !important;
 }
 [data-testid="stTextInput"],
 [data-testid="stTextArea"],
