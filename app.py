@@ -9,19 +9,6 @@ st.set_page_config(
     page_icon="📘",
     layout="wide",
 )
-st.markdown("""
-    <div style="
-        background: linear-gradient(90deg, #0d2b45, #1b4f72);
-        padding: 20px 25px;
-        border-radius: 10px;
-        color: white;
-        margin-top: 15px;
-        margin-bottom: 20px;
-        line-height: 1.6;
-    ">
-        <h2 style="margin: 0; font-size: 24px;">ប្រព័ន្ធកត់ត្រាលិខិតចេញ-ចូល</h2>
-    </div>
-""", unsafe_allow_html=True)
 
 EN_MONTHS_SHORT = {
     1: "Jan",
@@ -755,6 +742,17 @@ def _render_edit_fields(d, is_outgoing):
 
 
 def staff_page():
+    st.markdown("""
+    <div style="
+        background: linear-gradient(90deg, #0d2b45, #1b4f72);
+        padding: 20px 25px;
+        border-radius: 10px;
+        color: white;
+        margin-top: 15px;
+        margin-bottom: 20px;
+        line-height: 1.6;
+    ">
+    </div>
     st.markdown('<div class="doc-title">ស្នើសុំលេខលិខិត</div>', unsafe_allow_html=True)
 
     if "draft" not in st.session_state:
