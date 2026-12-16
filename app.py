@@ -844,8 +844,8 @@ def staff_page():
             )
         else:
             counterparty = st.text_input(
-                "អ្នកផ្ញើ / អង្គភាពផ្ញើ",
-                placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាពផ្ញើមក...",
+                "អង្គភាពផ្ញើ",
+                placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាព...,​ ដែលផ្ញើលិខិតមក",
                 key="new_counterparty",
             )
             subject = st.text_area(
@@ -858,14 +858,14 @@ def staff_page():
         c1, c2 = st.columns([1.3, 1])
         with c1:
             responsible = st.text_input(
-                "អ្នកទទួលបន្ទុក / អ្នកកត់ត្រា",
-                placeholder="ឈ្មោះមន្ត្រីទទួលបន្ទុក",
+                "ម្ចាស់លិខិត",
+                placeholder="ឈ្មោះអ្នកចុះហត្ថលេខាលើលិខិត",
                 key="new_responsible",
             )
         with c2:
             notes = st.text_input(
                 "កំណត់សម្គាល់",
-                placeholder="ឧ. ២ ច្បាប់ / ភ្ជាប់ឧបសម្ព័ន្ធ...",
+                placeholder="ឧ. ជាចំនួន..., / ភ្ជាប់ឧបសម្ព័ន្ធ...",
                 key="new_notes",
             )
 
@@ -873,7 +873,7 @@ def staff_page():
         submit = st.button(btn_label, type="primary", use_container_width=True, key="new_submit_btn")
 
         if submit:
-            cp_label = "អ្នកទទួល / អង្គភាពទទួល" if is_outgoing else "អ្នកផ្ញើ / អង្គភាពផ្ញើ"
+            cp_label = "កន្លែងទទួល" if is_outgoing else "អង្គភាពផ្ញើ"
             missing = [
                 n
                 for n, v in [
