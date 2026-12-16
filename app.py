@@ -106,11 +106,15 @@ def format_date_display(val):
 
 st.markdown(
     """<style>
+@import url('https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Kantumruy+Pro:wght@400;600;700&family=Moul&display=swap');
+
 :root {
-    --font-khmer: "Khmer OS Battambang", "Khmer OS Siemreap", sans-serif;
+    --font-khmer: "Kantumruy Pro", "Khmer OS Battambang", "Khmer OS Siemreap", sans-serif;
+    --font-title: "Moul", "Kantumruy Pro", "Khmer OS Battambang", serif;
     --navy-dark: #0f3559;
     --navy-main: #123f6b;
     --navy-light: #1e609e;
+    --gold-accent: #ffd700;
     --surface-bg: #f4f7fb;
     --soft-blue-bg: #eef5fc;
     --soft-blue-border: #c5dcf5;
@@ -123,7 +127,7 @@ st.markdown(
     background-color: var(--surface-bg);
 }
 
-/* កំណត់ Font ខ្មែរសម្រាប់អក្សរ និងធាតុ UI ដោយមិនសង្កត់លើ Icon */
+/* កំណត់ Font និងពណ៌អក្សរខ្មែរទូទៅ ដោយមិនសង្កត់លើ Icon */
 [data-testid="stAppViewContainer"] .main,
 [data-testid="stMarkdownContainer"],
 [data-testid="stMarkdownContainer"] *,
@@ -200,7 +204,7 @@ input, textarea, select {
 /* បង្រួម padding លើ-ក្រោមឱ្យជិត និងកាត់បន្ថយការ scroll */
 .block-container,
 [data-testid="stAppViewContainer"] .main .block-container {
-    padding-top: 1.15rem !important;
+    padding-top: 1.25rem !important;
     padding-bottom: 1.1rem !important;
     max-width: 1120px !important;
 }
@@ -263,11 +267,12 @@ input, textarea, select {
 .doc-title {
     background: linear-gradient(95deg, var(--navy-dark) 0%, var(--navy-main) 55%, var(--navy-light) 100%);
     color: #ffffff !important;
-    padding: 13px 20px;
+    font-family: var(--font-title) !important;
+    padding: 14px 20px;
     border-radius: 10px;
-    font-size: 19px;
-    font-weight: 600;
-    line-height: 1.65 !important;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.75 !important;
     margin-top: 0px;
     margin-bottom: 0.75rem;
     box-shadow: 0 3px 10px rgba(15, 53, 89, 0.14);
@@ -289,19 +294,19 @@ input, textarea, select {
     font-size: 13.5px;
     font-weight: 600;
     color: var(--text-muted);
-    line-height: 1.55 !important;
+    line-height: 1.6 !important;
 }
 .number-box h2 {
     color: var(--navy-light) !important;
     margin: 3px 0 !important;
-    font-size: 23px !important;
+    font-size: 22px !important;
     font-weight: 700 !important;
-    line-height: 1.5 !important;
+    line-height: 1.6 !important;
 }
 .number-box .num-meta {
     font-size: 13.5px;
     color: var(--navy-main);
-    line-height: 1.55 !important;
+    line-height: 1.6 !important;
     margin-top: 1px;
 }
 
@@ -312,7 +317,7 @@ input, textarea, select {
     border-radius: 999px;
     font-size: 12px;
     font-weight: 600;
-    line-height: 1.45 !important;
+    line-height: 1.5 !important;
 }
 .badge-out {
     background-color: #dbeafe;
@@ -343,14 +348,14 @@ input, textarea, select {
 }
 .rec-label {
     font-size: 12.5px;
-    color: var(--text-muted);
-    font-weight: 600;
-    line-height: 1.5 !important;
+    color: var(--navy-main);
+    font-weight: 700;
+    line-height: 1.55 !important;
 }
 .rec-val {
     font-size: 14.5px;
     color: var(--text-main);
-    line-height: 1.6 !important;
+    line-height: 1.65 !important;
     margin-top: 2px;
     word-break: break-word;
 }
@@ -385,7 +390,7 @@ input, textarea, select {
         gap: 6px;
     }
     .doc-title {
-        font-size: 17px;
+        font-size: 16px;
         padding: 12px 16px;
     }
 }
@@ -402,9 +407,9 @@ input, textarea, select {
 }
 [data-testid="stWidgetLabel"] p {
     font-size: 14px !important;
-    font-weight: 600 !important;
-    color: var(--text-main) !important;
-    line-height: 1.55 !important;
+    font-weight: 700 !important;
+    color: var(--navy-dark) !important;
+    line-height: 1.6 !important;
     margin-bottom: 0.15rem !important;
 }
 .stButton > button,
@@ -414,7 +419,7 @@ input, textarea, select {
     border-radius: 8px !important;
     padding: 0.42rem 0.9rem !important;
     font-weight: 600 !important;
-    line-height: 1.55 !important;
+    line-height: 1.6 !important;
 }
 [data-testid="stTabs"] [data-baseweb="tab-list"] {
     gap: 6px;
@@ -632,7 +637,7 @@ def trigger_popup_pdf_report(records, outgoing_count, incoming_count, keyword=""
 <meta charset="utf-8">
 <title>របាយការណ៍បញ្ជីលិខិតចេញ-ចូល</title>
 <style>
-  body {{ font-family: "Khmer OS Battambang", "Khmer OS Siemreap", sans-serif; margin: 24px; color: #0f172a; }}
+  body {{ font-family: "Kantumruy Pro", "Khmer OS Battambang", "Khmer OS Siemreap", sans-serif; margin: 24px; color: #0f172a; }}
   h2 {{ margin: 0 0 6px 0; color: #0f3559; }}
   .meta {{ font-size: 13px; color: #475569; margin-bottom: 12px; }}
   .summary {{ display: flex; gap: 20px; background: #eef5fc; border: 1px solid #c5dcf5; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 14px; }}
@@ -742,7 +747,7 @@ def _render_edit_fields(d, is_outgoing):
 
 
 def staff_page():
-       st.markdown('<div class="doc-title">ស្នើសុំលេខលិខិត</div>', unsafe_allow_html=True)
+    st.markdown('<div class="doc-title">ស្នើសុំលេខលិខិត</div>', unsafe_allow_html=True)
     if "draft" not in st.session_state:
         st.session_state.draft = None
 
