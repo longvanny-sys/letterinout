@@ -386,6 +386,44 @@ section.main > div.block-container {
     display: none !important;
 }
 
+/* =====================================================================
+   ប្លុកកែរចនាពិសេសសម្រាប់៖ "ឈ្មោះម្ចាស់លិខិត" (Font, Color, Size, Padding)
+   ===================================================================== */
+[data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) {
+    padding: 4px 0px 8px 0px !important;
+    margin-bottom: 8px !important;
+}
+[data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) [data-testid="stWidgetLabel"] p {
+    font-family: "Kantumruy Pro", "Khmer OS Battambang", sans-serif !important;
+    font-size: 14.5px !important;
+    font-weight: 700 !important;
+    color: #0f3559 !important;
+    padding: 0 0 4px 0 !important;
+    margin: 0 !important;
+}
+[data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) input {
+    font-family: "Khmer OS Battambang", "Kantumruy Pro", sans-serif !important;
+    font-size: 14.5px !important;
+    color: #0f172a !important;
+    padding: 10px 14px !important;
+    border-radius: 8px !important;
+    background-color: #ffffff !important;
+}
+
+/* =====================================================================
+   ប្លុកសញ្ញាផ្កាយក្រហម (*) សម្រាប់ Field ដែលមិនអាចរំលងបាន
+   ===================================================================== */
+[data-testid="stTextInput"]:has(input[aria-label*="កម្មវត្ថុ / ខ្លឹមសារលិខិត"]) [data-testid="stWidgetLabel"] p::after,
+[data-testid="stTextArea"]:has(textarea[aria-label*="កម្មវត្ថុ / ខ្លឹមសារលិខិត"]) [data-testid="stWidgetLabel"] p::after,
+[data-testid="stTextInput"]:has(input[aria-label*="កន្លែងទទួល"]) [data-testid="stWidgetLabel"] p::after,
+[data-testid="stTextInput"]:has(input[aria-label*="អង្គភាពផ្ញើ"]) [data-testid="stWidgetLabel"] p::after,
+[data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) [data-testid="stWidgetLabel"] p::after {
+    content: " *" !important;
+    color: #dc2626 !important;
+    font-weight: 700 !important;
+    font-size: 15px !important;
+}
+
 @media (max-width: 768px) {
     .rec-grid {
         grid-template-columns: 1fr;
@@ -845,7 +883,7 @@ def staff_page():
         else:
             counterparty = st.text_input(
                 "អង្គភាពផ្ញើ",
-                placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាព...,​ ដែលផ្ញើលិខិតមក",
+                placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាព..., ដែលផ្ញើលិខិតមក",
                 key="new_counterparty",
             )
             subject = st.text_area(
