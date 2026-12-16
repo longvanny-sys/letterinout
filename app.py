@@ -751,10 +751,9 @@ def staff_page():
         margin-top: 15px;
         margin-bottom: 20px;
         line-height: 1.6;
+       st.markdown('<div class="doc-title">ស្នើសុំលេខលិខិត</div>', unsafe_allow_html=True)
     ">
     </div>
-    st.markdown('<div class="doc-title">ស្នើសុំលេខលិខិត</div>', unsafe_allow_html=True)
-
     if "draft" not in st.session_state:
         st.session_state.draft = None
 
