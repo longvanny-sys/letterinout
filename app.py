@@ -742,18 +742,7 @@ def _render_edit_fields(d, is_outgoing):
 
 
 def staff_page():
-    st.markdown("""
-    <div style="
-        background: linear-gradient(90deg, #0d2b45, #1b4f72);
-        padding: 20px 25px;
-        border-radius: 10px;
-        color: white;
-        margin-top: 15px;
-        margin-bottom: 20px;
-        line-height: 1.6;
        st.markdown('<div class="doc-title">ស្នើសុំលេខលិខិត</div>', unsafe_allow_html=True)
-    ">
-    </div>
     if "draft" not in st.session_state:
         st.session_state.draft = None
 
