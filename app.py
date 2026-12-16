@@ -513,13 +513,13 @@ def show_record(r):
         ordered_items = [
             ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", r.get("subject", ""), True),
             (cp_label, r.get("counterparty") or r.get("senderOrReceiver", ""), False),
-            ("ម្ចាស់លិខិត", r.get("responsible", ""), False),
+            ("ឈ្មោះម្ចាស់លិខិត", r.get("responsible", ""), False),
             ("កំណត់សម្គាល់", r.get("notes", ""), True),
         ]
     else:
         ordered_items = [
             (cp_label, r.get("counterparty") or r.get("senderOrReceiver", ""), False),
-            ("ម្ចាស់លិខិត", r.get("responsible", ""), False),
+            ("ឈ្មោះម្ចាស់លិខិត", r.get("responsible", ""), False),
             ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", r.get("subject", ""), True),
             ("កំណត់សម្គាល់", r.get("notes", ""), True),
         ]
@@ -738,12 +738,12 @@ def _render_edit_fields(d, is_outgoing):
     if is_outgoing:
         subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", d.get("subject", ""), height=80, key="edit_subject")
         counterparty_edit = st.text_input(cp_label, d.get("counterparty", ""), key="edit_counterparty")
-        responsible_edit = st.text_input("ម្ចាស់លិខិត", d.get("responsible", ""), key="edit_responsible")
+        responsible_edit = st.text_input("ឈ្មោះម្ចាស់លិខិត", d.get("responsible", ""), key="edit_responsible")
         notes_edit = st.text_input("កំណត់សម្គាល់", d.get("notes", ""), key="edit_notes")
     else:
         counterparty_edit = st.text_input(cp_label, d.get("counterparty", ""), key="edit_counterparty")
         subject_edit = st.text_area("កម្មវត្ថុ / ខ្លឹមសារលិខិត", d.get("subject", ""), height=80, key="edit_subject")
-        responsible_edit = st.text_input("ម្ចាស់លិខិត", d.get("responsible", ""), key="edit_responsible")
+        responsible_edit = st.text_input("ឈ្មោះម្ចាស់លិខិត", d.get("responsible", ""), key="edit_responsible")
         notes_edit = st.text_input("កំណត់សម្គាល់", d.get("notes", ""), key="edit_notes")
     return subject_edit, counterparty_edit, responsible_edit, notes_edit
 
@@ -858,7 +858,7 @@ def staff_page():
         c1, c2 = st.columns([1, 1.3])
         with c1:
             responsible = st.text_input(
-                "ម្ចាស់លិខិត",
+                "ឈ្មោះម្ចាស់លិខិត",
                 placeholder="ឈ្មោះអ្នកចុះហត្ថលេខាលើលិខិត",
                 key="new_responsible",
             )
@@ -878,7 +878,7 @@ def staff_page():
                 n
                 for n, v in [
                     (cp_label, counterparty),
-                    ("ម្ចាស់លិខិត", responsible),
+                    ("ឈ្មោះម្ចាស់លិខិត", responsible),
                     ("កម្មវត្ថុ / ខ្លឹមសារលិខិត", subject),
                 ]
                 if not v.strip()
