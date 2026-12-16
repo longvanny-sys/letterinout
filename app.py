@@ -855,7 +855,7 @@ def staff_page():
                 key="new_subject",
             )
 
-        c1, c2 = st.columns([1.3, 1])
+        c1, c2 = st.columns([1, 1.3])
         with c1:
             responsible = st.text_input(
                 "ម្ចាស់លិខិត",
