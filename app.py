@@ -397,7 +397,7 @@ input, textarea, select {
 
 /* Spacing refinements across Streamlit blocks & inputs */
 [data-testid="stVerticalBlock"] > div {
-    gap: 0.60rem !important;
+    gap: 2.60rem !important;
 }
 [data-testid="stTextInput"],
 [data-testid="stTextArea"],
