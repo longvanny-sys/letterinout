@@ -838,7 +838,7 @@ def staff_page():
                 key="new_subject",
             )
             counterparty = st.text_input(
-                "អ្នកទទួល / អង្គភាពទទួល",
+                "កន្លែងទទួល",
                 placeholder="ឧ. ក្រសួង / មន្ទីរ / អង្គភាពទទួល...",
                 key="new_counterparty",
             )
