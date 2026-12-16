@@ -749,7 +749,7 @@ def _render_edit_fields(d, is_outgoing):
 
 
 def staff_page():
-    st.markdown('<div class="doc-title">ស្នើសុំលេខលិខិត</div>', unsafe_allow_html=True)
+    st.markdown('<div class="doc-title">ស្នើសុំលេខលិខិតចេញ/ចុះបញ្ជីលិខិតចូល</div>', unsafe_allow_html=True)
     if "draft" not in st.session_state:
         st.session_state.draft = None
 
