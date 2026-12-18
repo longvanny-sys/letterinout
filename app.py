@@ -1,5 +1,4 @@
 from datetime import date, datetime
-import base64
 import io
 import requests
 import streamlit as st
@@ -10,9 +9,6 @@ st.set_page_config(
     page_icon="📘",
     layout="wide",
 )
-
-ALLOWED_UPLOAD_TYPES = ["pdf", "png", "jpg", "jpeg", "docx"]
-MAX_UPLOAD_MB = 10
 
 EN_MONTHS_SHORT = {
     1: "Jan",
@@ -106,22 +102,6 @@ def format_date_display(val):
             s = s.split("(", 1)[0].strip()
         return s
     return f"{d.day:02d}-{EN_MONTHS_SHORT[d.month]}-{d.year}"
-
-
-def encode_uploaded_file(uploaded_file):
-    if not uploaded_file:
-        return None
-    raw_bytes = uploaded_file.getvalue()
-    size_mb = len(raw_bytes) / (1024 * 1024)
-    if size_mb > MAX_UPLOAD_MB:
-        st.error(f"ឯកសារ «{uploaded_file.name}» ធំជាងកម្រិត {MAX_UPLOAD_MB} MB។")
-        return None
-    return {
-        "fileName": uploaded_file.name,
-        "mimeType": uploaded_file.type or "application/octet-stream",
-        "sizeBytes": len(raw_bytes),
-        "base64Data": base64.b64encode(raw_bytes).decode("utf-8"),
-    }
 
 
 st.markdown(
@@ -406,7 +386,7 @@ section.main > div.block-container {
     display: none !important;
 }
 
-/* លាក់ iframe print trigger ដើម្បីកុំឱ្យទុក block ទទេបង្ក None */
+/* លាក់ iframe print trigger */
 iframe[title="streamlit_components_v1.components_html"] {
     display: none !important;
 }
@@ -605,8 +585,6 @@ def normalize_draft(raw):
     d["counterparty"] = d.get("counterparty") or d.get("senderOrReceiver") or ""
     d["notes"] = d.get("notes") or ""
     d["created_by"] = d.get("created_by") or d.get("requestedBy") or st.session_state.get("user", "")
-    d["attachment_url"] = d.get("attachment_url") or d.get("fileUrl") or ""
-    d["attachment_name"] = d.get("attachment_name") or d.get("fileName") or ""
     return d
 
 
@@ -637,11 +615,6 @@ def show_record(r):
             f'<div class="{cls}"><div class="rec-label">{label}</div><div class="rec-val">{val}</div></div>'
         )
     st.markdown(f'<div class="rec-grid">{"".join(items_html)}</div>', unsafe_allow_html=True)
-
-    file_url = str(r.get("attachment_url") or r.get("fileUrl") or "").strip()
-    file_name = str(r.get("attachment_name") or r.get("fileName") or "ឯកសារភ្ជាប់").strip()
-    if file_url:
-        st.markdown(f"📎 ឯកសារភ្ជាប់៖ [{file_name}]({file_url})")
 
 
 def build_excel_bytes(records):
@@ -880,24 +853,10 @@ def staff_page():
             st.markdown("**សូមពិនិត្យព័ត៌មានទាំងអស់**")
             show_record(d)
 
-        confirm_file = st.file_uploader(
-            "ភ្ជាប់ឯកសារចុងក្រោយ (PDF, JPG, PNG, DOCX — មិនលើស 10 MB)",
-            type=ALLOWED_UPLOAD_TYPES,
-            key="confirm_draft_file",
-        )
-
         a, b = st.columns(2)
         with a:
             if st.button("✓ រួចរាល់ — បញ្ជាក់ជាផ្លូវការ", type="primary", use_container_width=True):
-                encoded_file = encode_uploaded_file(confirm_file)
-                if confirm_file and not encoded_file:
-                    return
-                res = api(
-                    "confirmDraft",
-                    draft_id=d["draft_id"],
-                    username=st.session_state.user,
-                    attachment=encoded_file,
-                )
+                res = api("confirmDraft", draft_id=d["draft_id"], username=st.session_state.user)
                 rec = res.get("record") or res.get("data") or {}
                 if not isinstance(rec, dict):
                     rec = {}
@@ -909,8 +868,6 @@ def staff_page():
                 rec.setdefault("responsible", d.get("responsible", ""))
                 rec.setdefault("notes", d.get("notes", ""))
                 rec.setdefault("created_by", d.get("created_by", st.session_state.user))
-                rec.setdefault("attachment_url", rec.get("fileUrl") or "")
-                rec.setdefault("attachment_name", rec.get("fileName") or (confirm_file.name if confirm_file else ""))
                 rec["target_sheet"] = rec.get("targetSheet") or ("Outgoing" if is_out_draft else "Incoming")
                 st.session_state.last_confirmed = rec
                 st.session_state.draft = None
@@ -995,14 +952,6 @@ def staff_page():
                 key="new_notes",
             )
 
-        uploaded_doc = None
-        if not is_outgoing:
-            uploaded_doc = st.file_uploader(
-                "ភ្ជាប់ឯកសារលិខិតចូល (PDF, JPG, PNG, DOCX — មិនលើស 10 MB)",
-                type=ALLOWED_UPLOAD_TYPES,
-                key="incoming_upload_file",
-            )
-
         btn_label = "ស្នើលេខចេញ" if is_outgoing else "ចុះបញ្ជីលិខិតចូល"
         submit = st.button(btn_label, type="primary", use_container_width=True, key="new_submit_btn")
 
@@ -1039,9 +988,6 @@ def staff_page():
                     st.session_state.editing = False
                     st.rerun()
                 else:
-                    encoded_file = encode_uploaded_file(uploaded_doc)
-                    if uploaded_doc and not encoded_file:
-                        return
                     res_draft = api(
                         "reserveDraft",
                         username=st.session_state.user,
@@ -1055,12 +1001,7 @@ def staff_page():
                         notes=notes.strip(),
                     )
                     d_created = normalize_draft(res_draft.get("draft") or res_draft.get("data") or {})
-                    res_conf = api(
-                        "confirmDraft",
-                        draft_id=d_created["draft_id"],
-                        username=st.session_state.user,
-                        attachment=encoded_file,
-                    )
+                    res_conf = api("confirmDraft", draft_id=d_created["draft_id"], username=st.session_state.user)
                     rec = res_conf.get("record") or res_conf.get("data") or {}
                     if not isinstance(rec, dict):
                         rec = {}
@@ -1072,8 +1013,6 @@ def staff_page():
                     rec.setdefault("responsible", responsible.strip())
                     rec.setdefault("notes", notes.strip())
                     rec.setdefault("created_by", st.session_state.user)
-                    rec.setdefault("attachment_url", rec.get("fileUrl") or "")
-                    rec.setdefault("attachment_name", rec.get("fileName") or (uploaded_doc.name if uploaded_doc else ""))
                     rec["target_sheet"] = rec.get("targetSheet") or "Incoming"
                     st.session_state.last_confirmed = rec
                     st.rerun()
@@ -1095,7 +1034,6 @@ def _render_records_table(rows):
                 "កាលបរិច្ឆេទ": format_date_display(raw_date),
                 "កម្មវត្ថុ": r.get("subject") or "",
                 "អង្គភាពពាក់ព័ន្ធ": r.get("senderOrReceiver") or r.get("counterparty") or "",
-                "ឯកសារភ្ជាប់": r.get("attachment_url") or r.get("fileUrl") or "",
                 "កំណត់សម្គាល់": r.get("notes") or "",
                 "អ្នកបញ្ចូល": r.get("createdBy") or r.get("created_by") or "",
                 "ស្ថានភាព": r.get("status") or "",
