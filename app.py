@@ -394,20 +394,22 @@ section.main > div.block-container {
     margin-bottom: 8px !important;
 }
 [data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) [data-testid="stWidgetLabel"] p {
-    font-family: "Kantumruy Pro", "Khmer OS Battambang", sans-serif !important;
-    font-size: 14.5px !important;
+    font-family: var(--font-khmer) !important;
+    font-size: 14px !important;
     font-weight: 700 !important;
-    color: #0f3559 !important;
-    padding: 0 0 4px 0 !important;
-    margin: 0 !important;
+    color: var(--navy-dark) !important;
+    line-height: 1.6 !important;
+    padding: 0 !important;
+    margin: 0 0 0.15rem 0 !important;
 }
 [data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) input {
-    font-family: "Khmer OS Battambang", "Kantumruy Pro", sans-serif !important;
-    font-size: 14.5px !important;
-    color: #0f172a !important;
-    padding: 10px 14px !important;
-    border-radius: 8px !important;
-    background-color: #ffffff !important;
+    font-family: var(--font-khmer) !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    color: var(--navy-dark) !important;
+    line-height: 1.6 !important;
+    padding: 0 !important;
+    margin: 0 0 0.15rem 0 !important;
 }
 
 /* =====================================================================
