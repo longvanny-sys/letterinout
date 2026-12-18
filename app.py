@@ -427,7 +427,7 @@ section.main > div.block-container {
     font-family: var(--font-khmer) !important;
     font-size: 13.5px !important;
     line-height: 1.5 !important;
-    color: #94a3b8 !important;
+    color: #8a95a6 !important;
     opacity: 1 !important;
 }
 /* តម្រឹមជួរ columns ឱ្យស្មើគ្នាទាំង label និង input */
