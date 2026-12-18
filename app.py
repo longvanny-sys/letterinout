@@ -387,12 +387,13 @@ section.main > div.block-container {
 }
 
 /* =====================================================================
-   ប្លុកកែរចនាពិសេសសម្រាប់៖ "ឈ្មោះម្ចាស់លិខិត" (Font, Color, Size, Padding)
+   កែឱ្យ "ឈ្មោះម្ចាស់លិខិត" ស្មើនឹងប្រអប់ផ្សេងៗ (កម្ពស់ + Placeholder)
    ===================================================================== */
 [data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) {
-    padding: 4px 0px 8px 0px !important;
-    margin-bottom: 8px !important;
+    padding: 0 !important;
+    margin-bottom: 0.35rem !important;
 }
+
 [data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) [data-testid="stWidgetLabel"] p {
     font-family: var(--font-khmer) !important;
     font-size: 14px !important;
@@ -402,16 +403,33 @@ section.main > div.block-container {
     padding: 0 !important;
     margin: 0 0 0.15rem 0 !important;
 }
+
+[data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) div[data-baseweb="base-input"],
+[data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) div[data-baseweb="input"] {
+    min-height: 42px !important;
+    height: 42px !important;
+    border-radius: 8px !important;
+    background-color: #ffffff !important;
+    align-items: center !important;
+}
+
 [data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) input {
     font-family: var(--font-khmer) !important;
     font-size: 14px !important;
-    font-weight: 700 !important;
-    color: var(--navy-dark) !important;
-    line-height: 1.6 !important;
-    padding: 0 !important;
-    margin: 0 0 0.15rem 0 !important;
+    line-height: 1.5 !important;
+    color: #0f172a !important;
+    padding: 8px 12px !important;
+    margin: 0 !important;
+    height: 100% !important;
 }
 
+[data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) input::placeholder {
+    font-family: var(--font-khmer) !important;
+    font-size: 13.5px !important;
+    line-height: 1.5 !important;
+    color: #94a3b8 !important;
+    opacity: 1 !important;
+}
 /* =====================================================================
    ប្លុកសញ្ញាផ្កាយក្រហម (*) សម្រាប់ Field ដែលមិនអាចរំលងបាន
    ===================================================================== */
