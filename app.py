@@ -430,6 +430,24 @@ section.main > div.block-container {
     color: #94a3b8 !important;
     opacity: 1 !important;
 }
+/* តម្រឹមជួរ columns ឱ្យស្មើគ្នាទាំង label និង input */
+[data-testid="stHorizontalBlock"] {
+    align-items: flex-start !important;
+}
+
+/* កំណត់ label ក្នុងជួរចុងក្រោយឱ្យមានកម្ពស់ស្មើគ្នា */
+[data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) [data-testid="stWidgetLabel"],
+[data-testid="stTextInput"]:has(input[aria-label*="កំណត់សម្គាល់"]) [data-testid="stWidgetLabel"] {
+    min-height: 28px !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    margin-bottom: 4px !important;
+}
+
+/* ទាញប្រអប់ "ឈ្មោះម្ចាស់លិខិត" ឱ្យស្មើនឹង "កំណត់សម្គាល់" */
+[data-testid="stTextInput"]:has(input[aria-label*="ឈ្មោះម្ចាស់លិខិត"]) {
+    margin-top: -2px !important;
+}
 /* =====================================================================
    ប្លុកសញ្ញាផ្កាយក្រហម (*) សម្រាប់ Field ដែលមិនអាចរំលងបាន
    ===================================================================== */
